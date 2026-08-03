@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Aile Hesap Defteri</title>
+<style>
+:root{
+  --font-title-size:20px;
+  --font-meta-size:18px;
+  --bg:#0a0f1c;
+  --bg-elev:#0e1526;
+  --panel:#131c31;
+  --panel-2:#1a2440;
+  --panel-3:#212c4a;
+  --border:#243055;
+  --border-soft:#1c2745;
+  --text:#eef1f8;
+  --text-dim:#9aa4c0;
+  --text-faint:#6b7595;
+  --green:#2fd480;
+  --green-bg:rgba(47,212,128,0.13);
+  --red:#ff5d72;
+  --red-bg:rgba(255,93,114,0.13);
+  --blue:#5b8cff;
+  --blue-bg:rgba(91,140,255,0.13);
+  --amber:#ffb547;
+  --amber-bg:rgba(255,181,71,0.13);
+  --purple:#a685ff;
+  --purple-bg:rgba(166,133,255,0.13);
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 8px 24px rgba(0,0,0,0.35);
+  --font: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+}
+[data-theme="light"]{
+  --bg:#eef1f8;
+  --bg-elev:#f7f9fd;
+  --panel:#ffffff;
+  --panel-2:#f2f4fa;
+  --panel-3:#e8ebf5;
+  --border:#dde2f0;
+  --border-soft:#e6e9f5;
+  --text:#161c2e;
+  --text-dim:#5a6382;
+  --text-faint:#8991ac;
+  --shadow:0 8px 24px rgba(30,40,80,0.08);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+  overscroll-behavior-y:none;
+}
+button,input,select,textarea{font-family:inherit;color:inherit;}
+button{cursor:pointer;}
+a{color:inherit;}
+::selection{background:var(--blue);color:#fff;}
+
+.eyebrow{
+  font-size:11px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--text-faint);
+  font-weight:700;
+}
+
+/* ---------- Shell ---------- */
+#shell{display:flex;min-height:100vh;}
+
+.sidebar{
+  width:236px;
+  flex-shrink:0;
+  background:var(--bg-elev);
+  border-right:1px solid var(--border-soft);
+  display:flex;
+  flex-direction:column;
+  padding:20px 14px;
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 8px 22px 8px;
+}
+.brand .mark{
+  width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(145deg,var(--blue),#8b6bff);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;color:#fff;font-size:15px;
+  box-shadow:0 4px 14px rgba(91,140,255,.35);
+}
+.brand .name{font-weight:800;font-size:14.5px;line-height:1.2;letter-spacing:.01em;}
+.brand .sub{font-size:10.5px;color:var(--text-faint);font-weight:600;letter-spacing:.04em;}
+
+.nav{display:flex;flex-direction:column;gap:2px;flex:1;}
+.nav-item{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:10px;
+  color:var(--text-dim);font-size:13.5px;font-weight:600;
+  border:none;background:transparent;text-align:left;width:100%;
+  transition:background .12s,color .12s;
+}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;}
+.nav-item:hover{background:var(--panel-2);color:var(--text);}
+.nav-item.active{background:var(--blue-bg);color:var(--blue);}
+
+.sidebar-foot{padding-top:10px;border-top:1px solid var(--border-soft);margin-top:8px;}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;
+  padding:14px 22px;
+  background:rgba(10,15,28,0.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border-soft);
+}
+[data-theme="light"] .topbar{background:rgba(238,241,248,0.85);}
+
+.month-switch{
+  display:flex;align-items:center;gap:10px;
+  background:var(--panel);border:1px solid var(--border);
+  padding:6px 8px;border-radius:12px;
+}
+.month-switch button{
+  width:28px;height:28px;border-radius:8px;border:none;background:transparent;
+  color:var(--text-dim);display:flex;align-items:center;justify-content:center;
+}
+.month-switch button:hover{background:var(--panel-3);color:var(--text);}
+.month-switch .label{font-weight:800;font-size:14px;min-width:120px;text-align:center;}
+
+.topbar-actions{display:flex;align-items:center;gap:8px;}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:var(--panel);display:flex;align-items:center;justify-content:center;
+  color:var(--text-dim);
+}
+.icon-btn:hover{color:var(--text);border-color:var(--text-faint);}
+.icon-btn svg{width:17px;height:17px;}
+
+.content{padding:20px 22px 100px 22px;flex:1;}
+.page-title{font-size:20px;font-weight:800;margin:2px 0 16px 0;letter-spacing:-.01em;}
+.page-title .count{color:var(--text-faint);font-weight:700;font-size:14px;}
+
+/* ---------- Cards / grid ---------- */
+.grid{display:grid;gap:14px;}
+.g4{grid-template-columns:repeat(4,1fr);}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g2{grid-template-columns:repeat(2,1fr);}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:640px){.g4{grid-template-columns:1fr 1fr;}.g3{grid-template-columns:1fr;}.g2{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border-soft);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.stat-card{display:flex;flex-direction:column;gap:10px;}
+.stat-top{display:flex;align-items:center;justify-content:space-between;}
+.stat-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.stat-icon svg{width:17px;height:17px;}
+.stat-label{font-size:12.5px;font-weight:700;color:var(--text-dim);}
+.stat-value{font-size:22px;font-weight:800;letter-spacing:-.02em;}
+.stat-sub{font-size:11.5px;color:var(--text-faint);font-weight:600;}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px 0;}
+.section-head h2{font-size:15px;font-weight:800;margin:0;}
+.section-head .link-btn{font-size:12.5px;font-weight:700;color:var(--blue);background:none;border:none;}
+
+.mini-stat{background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--radius-sm);padding:13px 14px;display:flex;flex-direction:column;gap:6px;}
+.mini-stat .num{font-size:19px;font-weight:800;}
+.mini-stat .lbl{font-size:11.5px;color:var(--text-faint);font-weight:700;display:flex;align-items:center;gap:6px;}
+.mini-stat .lbl svg{width:14px;height:14px;}
+
+/* person card */
+.person-card{
+  background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--radius);
+  padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;
+  transition:border-color .12s,transform .12s;
+}
+.person-card:hover{border-color:var(--text-faint);transform:translateY(-1px);}
+.person-top{display:flex;align-items:center;gap:11px;}
+.avatar{
+  width:42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;color:#fff;flex-shrink:0;
+}
+.person-name{font-weight:800;font-size:14.5px;}
+.person-sub{font-size:11.5px;color:var(--text-faint);font-weight:600;}
+.person-amt{font-size:19px;font-weight:800;}
+.person-meta{font-size:11.5px;color:var(--text-faint);font-weight:600;display:flex;align-items:center;gap:5px;}
+
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 9px;border-radius:20px;font-size:11.5px;font-weight:700;
+}
+.badge svg{width:12px;height:12px;}
+.badge.green{background:var(--green-bg);color:var(--green);}
+.badge.red{background:var(--red-bg);color:var(--red);}
+.badge.amber{background:var(--amber-bg);color:var(--amber);}
+.badge.blue{background:var(--blue-bg);color:var(--blue);}
+.badge.purple{background:var(--purple-bg);color:var(--purple);}
+.badge.gray{background:var(--panel-3);color:var(--text-dim);}
+
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.quick-btn{
+  display:flex;align-items:center;gap:9px;padding:12px;border-radius:12px;
+  border:1px solid var(--border-soft);font-weight:700;font-size:12.5px;text-align:left;
+}
+.quick-btn svg{width:16px;height:16px;flex-shrink:0;}
+.quick-btn.b-blue{background:var(--blue-bg);color:var(--blue);}
+.quick-btn.b-green{background:var(--green-bg);color:var(--green);}
+.quick-btn.b-purple{background:var(--purple-bg);color:var(--purple);}
+.quick-btn.b-amber{background:var(--amber-bg);color:var(--amber);}
+
+.progress-row{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid var(--border-soft);}
+.progress-row:last-child{border-bottom:none;}
+.progress-top{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;}
+.progress-top .name{color:var(--text);}
+.progress-top .frac{color:var(--text-faint);}
+.progress-top .who{color:var(--text-faint);font-weight:600;font-size:11px;}
+.bar{height:6px;border-radius:6px;background:var(--panel-3);overflow:hidden;}
+.bar > div{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:6px;}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border-soft);margin-bottom:16px;overflow-x:auto;}
+.tab-btn{
+  padding:10px 14px;font-size:13px;font-weight:700;color:var(--text-faint);
+  border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;
+}
+.tab-btn.active{color:var(--text);border-color:var(--blue);}
+
+/* lists */
+.list-card{background:var(--panel);border:1px solid var(--border-soft);border-radius:var(--radius);overflow:hidden;}
+.list-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 16px;border-bottom:1px solid var(--border-soft);
+}
+.list-row:last-child{border-bottom:none;}
+.list-row .left{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.list-row .title{font-weight:700;font-size:13.5px;}
+.list-row .meta{font-size:11.5px;color:var(--text-faint);font-weight:600;}
+.list-row .right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.amt{font-weight:800;font-size:14px;}
+.amt.pos{color:var(--green);}
+.amt.neg{color:var(--red);}
+
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:50px 20px;text-align:center;color:var(--text-faint);gap:10px;
+}
+.empty-state svg{width:38px;height:38px;opacity:.5;}
+.empty-state .t{font-weight:800;color:var(--text-dim);font-size:14.5px;}
+.empty-state .d{font-size:12.5px;max-width:280px;}
+
+/* buttons */
+.btn{
+  padding:10px 16px;border-radius:11px;border:1px solid var(--border);
+  background:var(--panel-2);font-weight:700;font-size:13px;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn svg{width:15px;height:15px;}
+.btn:hover{border-color:var(--text-faint);}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+.btn-primary:hover{filter:brightness(1.08);border-color:var(--blue);}
+.btn-green{background:var(--green);border-color:var(--green);color:#04170c;}
+.btn-danger{background:var(--red-bg);border-color:transparent;color:var(--red);}
+.btn-ghost{background:transparent;border-color:transparent;}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:9px;}
+.btn-block{width:100%;justify-content:center;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+
+.icon-only{width:32px;height:32px;padding:0;justify-content:center;border-radius:9px;}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px;}
+.field label{font-size:12px;font-weight:700;color:var(--text-dim);}
+.field input,.field select,.field textarea{
+  background:var(--panel-2);border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;font-size:13.5px;color:var(--text);outline:none;
+}
+.field textarea{resize:vertical;min-height:70px;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);}
+.field-row{display:flex;gap:10px;}
+.field-row .field{flex:1;}
+.seg{display:flex;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px;}
+.seg button{flex:1;padding:9px 8px;border-radius:8px;border:none;background:transparent;color:var(--text-dim);font-weight:700;font-size:12.5px;}
+.seg button.active{background:var(--panel-3);color:var(--text);}
+.seg button.active.red-active{background:var(--red-bg);color:var(--red);}
+.seg button.active.green-active{background:var(--green-bg);color:var(--green);}
+.help-text{font-size:11px;color:var(--text-faint);margin-top:-6px;margin-bottom:12px;line-height:1.5;}
+
+/* modal */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(4,7,15,0.6);backdrop-filter:blur(2px);
+  display:flex;align-items:flex-end;justify-content:center;z-index:100;
+  animation:fadein .15s ease;
+}
+[data-theme="light"] .modal-backdrop{background:rgba(20,25,45,0.35);}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media(min-width:640px){.modal-backdrop{align-items:center;}}
+.modal{
+  background:var(--bg-elev);border:1px solid var(--border);
+  border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;
+  padding:20px 20px calc(20px + env(safe-area-inset-bottom));
+  animation:slideup .18s ease;
+}
+@media(min-width:640px){.modal{border-radius:18px;margin-bottom:20px;}}
+@keyframes slideup{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.modal-head h3{margin:0;font-size:16px;font-weight:800;}
+
+/* People chip select */
+.chip-select{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{
+  display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:20px;
+  border:1px solid var(--border);background:var(--panel-2);font-weight:700;font-size:12.5px;
+}
+.chip .dot{width:8px;height:8px;border-radius:50%;}
+.chip.active{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);}
+.chip-x{background:none;border:none;color:inherit;padding:0;display:inline-flex;align-items:center;opacity:.5;}
+.chip-x:hover{opacity:1;}
+.chip-x svg{width:11px;height:11px;}
+.inline-amount-input{
+  width:78px;background:var(--panel-2);border:1px solid var(--border);border-radius:7px;
+  padding:3px 7px;color:var(--text);font-weight:700;font-size:12.5px;
+}
+.inline-amount-input:focus{border-color:var(--blue);outline:none;}
+
+/* fatura satırları (Elektrik, Su vb.) - daha kolay okunması için buyuk font */
+.bill-row .title{font-size:var(--font-title-size);font-weight:800;}
+.bill-row .meta{font-size:var(--font-meta-size);}
+.bill-row .inline-amount-input{font-size:var(--font-title-size);font-weight:800;width:100px;padding:5px 9px;}
+
+/* bill grid table */
+.bill-table{width:100%;border-collapse:collapse;}
+.bill-table th{text-align:left;font-size:11px;color:var(--text-faint);font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:0 16px 10px 16px;}
+.bill-table td{padding:13px 16px;border-top:1px solid var(--border-soft);font-size:13.5px;}
+.bill-table tr:first-child td{border-top:none;}
+.toggle-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;
+  border:1px solid transparent;font-weight:700;font-size:12px;
+}
+.toggle-pill svg{width:13px;height:13px;}
+.toggle-pill.paid{background:var(--green-bg);color:var(--green);}
+.toggle-pill.unpaid{background:var(--red-bg);color:var(--red);}
+
+/* installment schedule */
+.sched-row{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-top:1px solid var(--border-soft);gap:10px;}
+.sched-row:first-child{border-top:none;}
+.sched-month{font-weight:700;font-size:var(--font-meta-size);min-width:120px;}
+.sched-amt{font-weight:800;font-size:var(--font-title-size);color:var(--text-dim);}
+
+/* okunabilirlik: cari hesap, taksitler, notlar - basliklar 20, altindakiler 18 */
+.cari-row .title{font-size:var(--font-title-size);font-weight:800;}
+.cari-row .meta{font-size:var(--font-meta-size);}
+.cari-row .amt{font-size:var(--font-title-size);}
+.taksit-title{font-weight:800;font-size:var(--font-title-size);}
+.taksit-meta{font-size:var(--font-meta-size);color:var(--text-faint);font-weight:600;line-height:1.5;}
+#noteArea{font-size:var(--font-meta-size);}
+
+/* bottom mobile nav */
+.bottom-nav{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;
+  background:var(--bg-elev);border-top:1px solid var(--border-soft);
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom)) 6px;
+  align-items:center;justify-content:space-around;
+}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:var(--text-faint);font-size:9.5px;font-weight:700;padding:4px 6px;min-width:50px;}
+.bn-item svg{width:19px;height:19px;}
+.bn-item.active{color:var(--blue);}
+.bn-fab{
+  width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,var(--blue),#8b6bff);
+  display:flex;align-items:center;justify-content:center;margin-top:-22px;box-shadow:0 6px 16px rgba(91,140,255,.4);
+  border:3px solid var(--bg-elev);
+}
+.bn-fab svg{width:20px;height:20px;color:#fff;}
+
+@media(max-width:900px){
+  .sidebar{display:none;}
+  .bottom-nav{display:flex;}
+  .content{padding:16px 14px 90px 14px;}
+  .topbar{padding:12px 14px;}
+  .month-switch .label{min-width:100px;font-size:13px;}
+}
+
+.divider{height:1px;background:var(--border-soft);margin:16px 0;}
+.small-note{font-size:11.5px;color:var(--text-faint);line-height:1.5;}
+.confirm-actions{display:flex;gap:10px;margin-top:6px;}
+.confirm-actions .btn{flex:1;}
+
+.swatch-picker{display:flex;gap:8px;flex-wrap:wrap;}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid transparent;}
+.swatch.active{border-color:var(--text);}
+
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--panel-3);border:1px solid var(--border);color:var(--text);
+  padding:10px 16px;border-radius:12px;font-size:12.5px;font-weight:700;z-index:200;
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+@media(max-width:900px){.toast{bottom:78px;}}
+
+.loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:12px;}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--panel-3);border-top-color:var(--blue);animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body data-theme="dark">
+<div class="loading-screen" id="loadingScreen">
+  <div class="spinner"></div>
+  <div class="eyebrow">Aile Hesap Defteri yükleniyor</div>
+</div>
+
+<div id="shell" style="display:none;">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">AH</div>
+      <div>
+        <div class="name">Aile Hesap<br>Defteri</div>
+      </div>
+    </div>
+    <nav class="nav" id="sideNav"></nav>
+    <div class="sidebar-foot">
+      <button class="nav-item" data-action="toggle-theme" id="themeBtnSide"></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="month-switch">
+        <button data-action="month-prev" aria-label="Önceki ay" id="monthPrevBtn"></button>
+        <div class="label" id="monthLabel"></div>
+        <button data-action="month-next" aria-label="Sonraki ay" id="monthNextBtn"></button>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" data-action="toggle-theme-top" id="themeBtnTop" title="Tema"></button>
+        <button class="icon-btn" data-action="open-settings" title="Ayarlar" id="settingsShortcut"></button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav" id="bottomNav"></nav>
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   ICONS (inline svg strings, stroke-based, currentColor)
+   ========================================================= */
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.5 2.8-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.6.4 4.5 2.4 4.5 5.3"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  layers:'<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5 12 22.5l9-5"/>',
+  file:'<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v4h4"/><path d="M8.5 12h6M8.5 15.5h6"/>',
+  bar:'<path d="M4 20V10M11 20V4M18 20v-7"/><path d="M2 20.5h20"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V19a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H4a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3H10a1.65 1.65 0 0 0 1-1.5V4a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V10a1.65 1.65 0 0 0 1.5 1H20a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1Z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  arrowUp:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+  arrowDown:'<path d="M12 5v14M5 12l7 7 7-7"/>',
+  wallet:'<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h11A2.5 2.5 0 0 1 19 7.5V8H5.5A2.5 2.5 0 0 1 3 5.5v2Z"/><path d="M3 8h15.5A2.5 2.5 0 0 1 21 10.5v7a2.5 2.5 0 0 1-2.5 2.5H5.5A2.5 2.5 0 0 1 3 17.5V8Z"/><circle cx="16" cy="14" r="1.3"/>',
+  check:'<path d="M4 12.5 9 17l11-11"/>',
+  x:'<path d="M5 5l14 14M19 5 5 19"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
+  sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
+  trash:'<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/>',
+  edit:'<path d="M4 17.25V20h2.75L17.8 8.94l-2.75-2.75L4 17.25Z"/><path d="M15.5 4.94l2.75 2.75 1.7-1.7a1.5 1.5 0 0 0 0-2.12l-.63-.63a1.5 1.5 0 0 0-2.12 0l-1.7 1.7Z"/>',
+  chevRight:'<path d="M9 5l7 7-7 7"/>',
+  more:'<circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  doc:'<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v4h4"/>',
+  note:'<path d="M5 3.5h14v17l-3.5-2.5-3.5 2.5-3.5-2.5L5 20.5v-17Z"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
+  card:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 14.5h4"/>',
+  inbox:'<path d="M3.5 12.5h4.8l1.4 2.4h4.6l1.4-2.4h4.8"/><path d="M5.2 6 3.5 12.5v6a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-6L18.8 6a1.5 1.5 0 0 0-1.4-1H6.6a1.5 1.5 0 0 0-1.4 1Z"/>',
+  zap:'<path d="M12.5 2.5 4 14h6l-1.5 7.5L20 10h-6l1.5-7.5Z"/>',
+  repeat:'<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 12V9.5a3 3 0 0 1 3-3H20"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 12v2.5a3 3 0 0 1-3 3H4"/>',
+};
+function ic(name,extra=''){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '+extra+'>'+(ICONS[name]||'')+'</svg>';}
+
+/* =========================================================
+   STATE + STORAGE
+   ========================================================= */
+const MONTH_NAMES = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const PERSON_COLORS = ['#5b8cff','#2fd480','#ff5d72','#ffb547','#a685ff','#37c9d6','#f27ab0','#8fd14f'];
+// Eğer bir Google Sheets bağlantısını kalıcı olarak buraya sabitlemek istersen, aşağıdaki değeri
+// '.../exec' ile biten linkin ile değiştir. Boş bırakılırsa kullanıcı Ayarlar'dan kendi bağlar.
+const DEFAULT_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwZxu7TWyI-AYCos69HIb-6CqEiTs8gqzft4ZLfBLftqSrql8KGYrZPN3jqd09RT67o/exec';
+
+const APPS_SCRIPT_CODE = `/**
+ * AILE HESAP DEFTERI - Google Sheets Backend
+ * Kurulum:
+ * 1) Yeni bir Google E-Tablo dosyasi ac.
+ * 2) Uzantilar > Apps Script menusunu ac.
+ * 3) Acilan editordeki tum kodu sil, bu dosyanin tamamini yapistir.
+ * 4) Sag ustten "Dagit" (Deploy) > "Yeni Dagitim" (New deployment) sec.
+ * 5) Tur olarak "Web uygulamasi" (Web app) sec.
+ * 6) "Calistiran" (Execute as): Ben (kendi hesabin)
+ *    "Erisim" (Who has access): Herkes (Anyone)
+ * 7) Dagit'a bas, cikan .../exec ile biten baglantiyi kopyala.
+ * 8) Uygulamadaki Ayarlar sayfasina bu baglantiyi yapistir.
+ *
+ * NOT: Kodu bu dosyada DEGISTIRIRSEN, mevcut /exec baglantisinin calismaya
+ * devam etmesi icin "Dagit > Dagitimlari Yonet > Duzenle (kalem simgesi) >
+ * Yeni Surum > Dagit" yapman gerekir. Aksi halde /exec linki hala ESKI
+ * kodu calistirir ve degisiklikler yansimaz.
+ */
+
+var PERSON_HEADER = ['Tarih','Ay','Açıklama','Kategori','Tutar (TL)','Yön','Durum'];
+var HIDDEN_HEADER = ['recordType','id','month','source','refId','billId','installmentId','index','count','startMonth','paid','dir','rawDesc'];
+var HIDDEN_COUNT = HIDDEN_HEADER.length;
+var TR_MONTHS = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+function doGet(e){
+  try{
+    var action = (e && e.parameter && e.parameter.action) || 'loadAll';
+    if(action === 'loadAll') return respond(loadAll());
+    return respond({error:'bilinmeyen istek'});
+  }catch(err){
+    return respond({error:String(err)});
+  }
+}
+
+function doPost(e){
+  try{
+    var body = JSON.parse(e.postData.contents);
+    var action = body.action || 'saveAll';
+    if(action === 'saveAll'){
+      saveAll(body.state);
+      return respond({ok:true});
+    }
+    return respond({error:'bilinmeyen istek'});
+  }catch(err){
+    return respond({error:String(err)});
+  }
+}
+
+function respond(obj){
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getSS(){ return SpreadsheetApp.getActiveSpreadsheet(); }
+
+function sheetSafeName(name){
+  var s = (name || 'Kisi').toString().substring(0,90);
+  s = s.replace(/[\\/\\?\\*\\[\\]:]/g,'_');
+  return s || 'Kisi';
+}
+
+function getOrCreateSheet(name){
+  var ss = getSS();
+  var sh = ss.getSheetByName(name);
+  if(!sh){ sh = ss.insertSheet(name); }
+  return sh;
+}
+
+function personSheetName(person, usedNames){
+  var base = sheetSafeName(person.name);
+  var nm = base, i = 2;
+  while(usedNames[nm] && usedNames[nm] !== person.id){ nm = base + '_' + i; i++; }
+  usedNames[nm] = person.id;
+  return nm;
+}
+
+function monthLabelTR(ym){
+  if(!ym) return '';
+  var parts = String(ym).split('-');
+  var y = parts[0], m = parseInt(parts[1],10);
+  if(!m || m<1 || m>12) return ym;
+  return TR_MONTHS[m-1] + ' ' + y;
+}
+
+function dateLabelTR(iso){
+  if(!iso) return '';
+  var parts = String(iso).split('-');
+  if(parts.length<3) return '';
+  return parts[2] + '.' + parts[1] + '.' + parts[0];
+}
+
+/** Sheets bir hucreyi otomatik olarak tarihe cevirmis olabilir (eski/bozulmus veri);
+ *  bu durumda YYYY-MM formatina geri donduruyoruz. Normal metin hucrelerde dokunmuyoruz. */
+function cellToPlainText(v){
+  if(v instanceof Date){
+    try{ return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM'); }
+    catch(err){ return String(v); }
+  }
+  return v;
+}
+
+function dirLabelTR(dir){
+  if(dir==='alacak') return 'Bana Borçlandı';
+  if(dir==='borc') return 'Ben Borçlandım';
+  return '';
+}
+
+function statusLabelTR(paid, isBoolKnown){
+  if(!isBoolKnown) return '';
+  return paid ? 'Ödendi' : (arguments.length>2 ? arguments[2] : 'Ödenmedi');
+}
+
+/** Writes a simple 2-column-or-more table in one batch call (fast + reliable). */
+/** textColumns: 1-indexed column numbers that must stay literal text (not auto-parsed as dates/numbers). */
+function writeTable(sheetName, header, rows, textColumns){
+  var sh = getOrCreateSheet(sheetName);
+  sh.clearContents();
+  var out = [header].concat(rows);
+  if(textColumns && out.length>0){
+    textColumns.forEach(function(c){
+      try{ sh.getRange(1, c, out.length, 1).setNumberFormat('@'); }catch(err){}
+    });
+  }
+  if(out.length>0){
+    sh.getRange(1,1,out.length, header.length).setValues(out);
+  }
+  try{ sh.setFrozenRows(1); }catch(err){}
+}
+
+function saveAll(state){
+  var lock = LockService.getScriptLock();
+  var gotLock = lock.tryLock(25000);
+  if(!gotLock){ throw new Error('Tablo şu anda başka bir kayıt tarafından güncelleniyor, birkaç saniye sonra tekrar dene.'); }
+  try{
+    state = state || {};
+    var people = state.people || [];
+    var ledger = state.ledger || [];
+    var bills = state.bills || [];
+    var billNames = state.billNames || [];
+    var billInstances = state.billInstances || [];
+    var installments = state.installments || [];
+    var instPayments = state.instPayments || [];
+    var notes = state.notes || {};
+
+    var peopleMap = {};
+    people.forEach(function(p){ peopleMap[p.id]=p; });
+
+    // ---- Kisiler (basit, okunabilir) ----
+    writeTable('Kişiler', ['İsim','Renk','Ben mi?','id (dokunma)'], people.map(function(p){
+      return [p.name, p.color, p.isMe?'Evet':'Hayır', p.id];
+    }));
+
+    // ---- Duzenli Fatura Sablonlari ----
+    writeTable('Düzenli Faturalar', ['Fatura Adı','Kişi','id (dokunma)','personId (dokunma)','createdAt (dokunma)'], bills.map(function(b){
+      var p = peopleMap[b.personId];
+      return [b.name, p?p.name:'', b.id, b.personId, b.createdAt||''];
+    }), [5]);
+
+    // ---- Meta ----
+    writeTable('Meta', ['Anahtar','Değer'], [
+      ['selectedMonth', state.selectedMonth||''],
+      ['theme', state.theme||'dark'],
+      ['billNames', JSON.stringify(billNames)],
+      ['ledgerDescNames', JSON.stringify(state.ledgerDescNames||[])],
+      ['trackingStartMonth', state.trackingStartMonth||''],
+      ['fontTitleSize', state.fontTitleSize||20],
+      ['fontMetaSize', state.fontMetaSize||18]
+    ], [2]);
+
+    // ---- Her kisi icin ayri, okunabilir, kronolojik sayfa ----
+    var usedNames = {};
+    people.forEach(function(p){
+      var nm = personSheetName(p, usedNames);
+      var rows = [];
+
+      ledger.filter(function(x){ return x.personId===p.id; }).forEach(function(x){
+        rows.push({
+          month: x.month,
+          date: x.date||'',
+          visible: [dateLabelTR(x.date), monthLabelTR(x.month), x.desc, 'Cari Hesap Hareketi', x.amount, dirLabelTR(x.dir), ''],
+          hidden: ['Ledger', x.id, x.month, x.source||'', x.refId||'', '', '', '', '', '', '', x.dir||'', '']
+        });
+      });
+
+      billInstances.filter(function(x){ return x.personId===p.id; }).forEach(function(x){
+        rows.push({
+          month: x.month,
+          date: '',
+          visible: ['', monthLabelTR(x.month), x.name, 'Fatura', x.amount, '', x.paid?'Ödendi':'Ödenmedi'],
+          hidden: ['BillInstance', x.id, x.month, '', '', x.billId||'', '', '', '', '', x.paid?1:0, '', '']
+        });
+      });
+
+      installments.filter(function(x){ return x.personId===p.id; }).forEach(function(x){
+        rows.push({
+          month: x.startMonth,
+          date: x.createdAt||'',
+          visible: [dateLabelTR(x.createdAt), monthLabelTR(x.startMonth), x.desc+' (Taksit Planı — '+x.count+' taksit)', 'Taksit Tanımı', x.totalAmount, dirLabelTR(x.dir), ''],
+          hidden: ['Installment', x.id, x.startMonth, '', '', '', '', '', x.count, x.startMonth, '', x.dir||'', x.desc]
+        });
+      });
+
+      instPayments.filter(function(x){
+        var inst = installments.filter(function(i){ return i.id===x.installmentId; })[0];
+        return inst && inst.personId===p.id;
+      }).forEach(function(x){
+        var inst = installments.filter(function(i){ return i.id===x.installmentId; })[0];
+        var desc = (inst?inst.desc:'Taksit') + ' — Taksit ' + x.index + '/' + (inst?inst.count:'?');
+        rows.push({
+          month: x.month,
+          date: '',
+          visible: ['', monthLabelTR(x.month), desc, 'Taksit Ödemesi', x.amount, '', x.paid?'Ödendi':'Bekliyor'],
+          hidden: ['InstPayment', x.id, x.month, '', '', '', x.installmentId, x.index, '', '', x.paid?1:0, '', '']
+        });
+      });
+
+      // kronolojik sirala: once ay (YYYY-MM), sonra tarih
+      rows.sort(function(a,b){
+        if(a.month !== b.month) return (a.month||'') < (b.month||'') ? -1 : 1;
+        return (a.date||'') < (b.date||'') ? -1 : 1;
+      });
+
+      var header = PERSON_HEADER.concat(HIDDEN_HEADER);
+      var out = [header];
+      rows.forEach(function(r){ out.push(r.visible.concat(r.hidden)); });
+      if(notes[p.id]){
+        out.push(['', '', notes[p.id], 'Not', '', '', ''].concat(['Note','','','','','','','','','','','','']));
+      }
+
+      var sh = getOrCreateSheet(nm);
+      sh.clearContents();
+      // Tarih (1), Ay (2) ve gizli month (8+2) / startMonth (8+9) sutunlarini
+      // metin olarak zorla — aksi halde Sheets bunlari otomatik tarihe cevirip
+      // ay bilgisini kaydirabiliyor (orn. Ocak -> Aralik).
+      var dateLikeCols = [1, 2, PERSON_HEADER.length+1+2, PERSON_HEADER.length+1+9];
+      dateLikeCols.forEach(function(c){
+        try{ sh.getRange(1, c, out.length, 1).setNumberFormat('@'); }catch(err){}
+      });
+      sh.getRange(1,1,out.length, header.length).setValues(out);
+      try{ sh.setFrozenRows(1); }catch(err){}
+      try{ sh.hideColumns(PERSON_HEADER.length+1, HIDDEN_COUNT); }catch(err){}
+      try{ sh.autoResizeColumns(1, PERSON_HEADER.length); }catch(err){}
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function loadAll(){
+  var state = {people:[], ledger:[], bills:[], billNames:[], ledgerDescNames:[], billInstances:[], installments:[], instPayments:[], notes:{}, selectedMonth:'', theme:'dark', trackingStartMonth:'', fontTitleSize:20, fontMetaSize:18};
+  var ss = getSS();
+
+  var peopleSh = ss.getSheetByName('Kişiler');
+  if(peopleSh){
+    var rows = peopleSh.getDataRange().getValues();
+    for(var r=1;r<rows.length;r++){
+      var row = rows[r];
+      if(!row[3]) continue; // id sutunu (D) bos ise atla
+      state.people.push({id:row[3], name:row[0], color:row[1], isMe: row[2]==='Evet'});
+    }
+  }
+
+  var billsSh = ss.getSheetByName('Düzenli Faturalar');
+  if(billsSh){
+    var rows2 = billsSh.getDataRange().getValues();
+    for(var r2=1;r2<rows2.length;r2++){
+      var row2 = rows2[r2];
+      if(!row2[2]) continue; // id sutunu (C)
+      state.bills.push({id:row2[2], name:row2[0], personId:row2[3], createdAt:row2[4]||''});
+    }
+  }
+
+  var metaSh = ss.getSheetByName('Meta');
+  if(metaSh){
+    var rows3 = metaSh.getDataRange().getValues();
+    for(var r3=1;r3<rows3.length;r3++){
+      if(rows3[r3][0] === 'selectedMonth') state.selectedMonth = cellToPlainText(rows3[r3][1]);
+      if(rows3[r3][0] === 'theme') state.theme = rows3[r3][1];
+      if(rows3[r3][0] === 'billNames'){
+        try{ state.billNames = JSON.parse(rows3[r3][1]) || []; }catch(err){ state.billNames = []; }
+      }
+      if(rows3[r3][0] === 'ledgerDescNames'){
+        try{ state.ledgerDescNames = JSON.parse(rows3[r3][1]) || []; }catch(err){ state.ledgerDescNames = []; }
+      }
+      if(rows3[r3][0] === 'trackingStartMonth') state.trackingStartMonth = cellToPlainText(rows3[r3][1]);
+      if(rows3[r3][0] === 'fontTitleSize') state.fontTitleSize = Number(rows3[r3][1])||20;
+      if(rows3[r3][0] === 'fontMetaSize') state.fontMetaSize = Number(rows3[r3][1])||18;
+    }
+  }
+
+  var usedNames = {};
+  state.people.forEach(function(p){
+    var nm = personSheetName(p, usedNames);
+    var sh = ss.getSheetByName(nm);
+    if(!sh) return;
+    var rows4 = sh.getDataRange().getValues();
+    var offset = PERSON_HEADER.length; // hidden bloğu buradan başlıyor
+    for(var r4=1;r4<rows4.length;r4++){
+      var row4 = rows4[r4];
+      var type = row4[offset+0];
+      if(!type) continue;
+      var id = row4[offset+1];
+      var month = cellToPlainText(row4[offset+2]);
+      var source = row4[offset+3];
+      var refId = row4[offset+4];
+      var billId = row4[offset+5];
+      var installmentId = row4[offset+6];
+      var index = row4[offset+7];
+      var count = row4[offset+8];
+      var startMonth = cellToPlainText(row4[offset+9]);
+      var paid = row4[offset+10];
+      var dir = row4[offset+11];
+      var rawDesc = row4[offset+12];
+      var amount = Number(row4[4])||0;
+      var desc = row4[2];
+
+      if(type === 'Ledger'){
+        state.ledger.push({id:id, personId:p.id, month:month, date:'', amount:amount, dir:dir, desc:desc, source:source, refId:refId||null});
+      } else if(type === 'BillInstance'){
+        state.billInstances.push({id:id, billId:billId, personId:p.id, month:month, name:desc, amount:amount, paid: paid===1||paid===true, ledgerId:null});
+      } else if(type === 'Installment'){
+        state.installments.push({id:id, personId:p.id, desc:(rawDesc||desc), totalAmount:amount, count:Number(count)||1, startMonth:startMonth, dir:dir, createdAt:''});
+      } else if(type === 'InstPayment'){
+        state.instPayments.push({id:id, installmentId:installmentId, index:Number(index)||0, month:month, amount:amount, paid: paid===1||paid===true, ledgerId:null});
+      } else if(type === 'Note'){
+        state.notes[p.id] = desc;
+      }
+    }
+  });
+
+  // Ledger tarihini kaba bir şekilde geri türet (görüntü tarihi olmasa da ay bazlı sıralama zaten korunuyor)
+  state.ledger.forEach(function(e){ if(!e.date) e.date = e.month ? (e.month+'-01') : ''; });
+  state.installments.forEach(function(x){ if(!x.createdAt) x.createdAt = x.startMonth ? (x.startMonth+'-01') : ''; });
+
+  state.ledger.forEach(function(e){
+    if(e.source === 'bill' && e.refId){
+      var bi = state.billInstances.filter(function(x){ return x.id === e.refId; })[0];
+      if(bi) bi.ledgerId = e.id;
+    }
+    if(e.source === 'installment' && e.refId){
+      var ip = state.instPayments.filter(function(x){ return x.installmentId === e.refId && x.month === e.month; })[0];
+      if(ip) ip.ledgerId = e.id;
+    }
+  });
+
+  return state;
+}`;
+
+function pad2(n){return String(n).padStart(2,'0');}
+function todayYM(){const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1);}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function monthLabel(ym){
+  if(!ym || typeof ym!=='string' || !/^\d{4}-\d{1,2}$/.test(ym)) return '—';
+  const [y,m]=ym.split('-').map(Number);
+  if(!y || !m || m<1 || m>12) return '—';
+  return MONTH_NAMES[m-1]+' '+y;
+}
+function monthAdd(ym,delta){
+  if(!ym || typeof ym!=='string' || !/^\d{4}-\d{1,2}$/.test(ym)) ym = todayYM();
+  let [y,m]=ym.split('-').map(Number);
+  m+=delta;while(m>12){m-=12;y++;}while(m<1){m+=12;y--;}return y+'-'+pad2(m);
+}
+function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+function fmtMoney(n){
+  n = Math.round(n*100)/100;
+  const neg = n<0; n=Math.abs(n);
+  const hasDecimals = Math.abs(n - Math.round(n)) > 0.001;
+  const s = n.toLocaleString('tr-TR', hasDecimals? {minimumFractionDigits:2, maximumFractionDigits:2} : {maximumFractionDigits:0});
+  return (neg?'-':'')+s+' TL';
+}
+function dateLabel(iso){
+  if(!iso) return '';
+  const [y,m,d]=iso.split('-');
+  return d+' '+MONTH_NAMES[Number(m)-1].slice(0,3);
+}
+
+let state = null;
+let saveTimer = null;
+
+function defaultState(){
+  return {
+    version:1,
+    theme:'dark',
+    sheetsUrl:null,
+    sheetsUrlIsDefault:false,
+    sheetsExplicitlyDisconnected:false,
+    trackingStartMonth:'2024-01',
+    fontTitleSize:20,
+    fontMetaSize:18,
+    selectedMonth: todayYM(),
+    people:[{id:'me',name:'Ben',color:'#5b8cff',isMe:true}],
+    ledger:[],          // {id, personId, month, date, amount, dir:'alacak'|'borc', desc, source, refId}
+    bills:[],           // recurring templates {id, name, personId}
+    billNames:[],       // reusable pool of bill names the user has typed before
+    ledgerDescNames:[], // reusable pool of manual-ledger description names (Market, Tahsilat, ...)
+    billInstances:[],   // {id, billId, personId, month, name, amount, paid}
+    installments:[],    // {id, personId, desc, totalAmount, count, startMonth, dir}
+    instPayments:[],    // {id, installmentId, index, month, amount, paid}
+    notes:{}            // personId -> text
+  };
+}
+
+async function loadState(){
+  try{
+    const res = await window.storage.get('app-data', false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      state = Object.assign(defaultState(), parsed);
+      if(!state.people || !state.people.length) state.people=[{id:'me',name:'Ben',color:'#5b8cff',isMe:true}];
+    } else {
+      state = defaultState();
+    }
+  }catch(e){
+    state = defaultState();
+  }
+  if(state.trackingStartMonth === '2025-01'){
+    state.trackingStartMonth = '2024-01';
+    persistLocalOnly();
+  }
+  if(DEFAULT_SHEETS_URL && !state.sheetsExplicitlyDisconnected && (!state.sheetsUrl || state.sheetsUrlIsDefault)){
+    if(state.sheetsUrl !== DEFAULT_SHEETS_URL){
+      state.sheetsUrl = DEFAULT_SHEETS_URL;
+      state.sheetsUrlIsDefault = true;
+      persistLocalOnly();
+    }
+  }
+}
+
+function persist(){
+  persistLocalOnly();
+  schedulePushToSheets();
+}
+
+function persistLocalOnly(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    try{ await window.storage.set('app-data', JSON.stringify(state), false); }
+    catch(e){ console.error('storage save failed', e); showToast('Kaydedilemedi, tekrar deneyin'); }
+  }, 150);
+}
+
+let sheetsPushTimer = null;
+function schedulePushToSheets(){
+  if(!state.sheetsUrl) return;
+  clearTimeout(sheetsPushTimer);
+  sheetsPushTimer = setTimeout(doPushToSheets, 900);
+}
+
+async function doPushToSheets(retrying){
+  if(!state.sheetsUrl) return;
+  try{
+    const res = await fetch(state.sheetsUrl, {
+      method:'POST',
+      body: JSON.stringify({action:'saveAll', state: state})
+    });
+    const data = await res.json().catch(()=>null);
+    if(data && data.error) throw new Error(data.error);
+  }catch(err){
+    console.error('sheets push failed', err);
+    if(!retrying){
+      setTimeout(()=>doPushToSheets(true), 2500);
+    } else {
+      showToast("Google E-Tablolar'a kaydedilemedi: "+(err&&err.message?err.message:'bağlantı hatası'));
+    }
+  }
+}
+
+async function pullFromSheets(silent){
+  if(!state.sheetsUrl) return false;
+  try{
+    const sep = state.sheetsUrl.includes('?') ? '&' : '?';
+    const res = await fetch(state.sheetsUrl+sep+'action=loadAll');
+    const data = await res.json();
+    if(!data || data.error) throw new Error((data&&data.error)||'boş yanıt');
+    if(data.people && data.people.length>0){
+      const url = state.sheetsUrl;
+      state = Object.assign(defaultState(), data);
+      state.sheetsUrl = url;
+      if(!state.selectedMonth || !/^\d{4}-\d{1,2}$/.test(state.selectedMonth)) state.selectedMonth = todayYM();
+      if(!state.trackingStartMonth || !/^\d{4}-\d{1,2}$/.test(state.trackingStartMonth)) state.trackingStartMonth = '2024-01';
+      persistLocalOnly();
+      if(!silent) showToast("E-Tablolar'dan yüklendi");
+      return true;
+    }
+    return false;
+  }catch(err){
+    console.error('sheets pull failed', err);
+    if(!silent) showToast("E-Tablolar'dan yüklenemedi: "+(err&&err.message?err.message:'bağlantı hatası'));
+    return false;
+  }
+}
+
+async function connectSheets(url){
+  state.sheetsUrl = url;
+  state.sheetsUrlIsDefault = (url === DEFAULT_SHEETS_URL);
+  state.sheetsExplicitlyDisconnected = false;
+  persistLocalOnly();
+  showToast('Bağlanılıyor...');
+  const pulled = await pullFromSheets(true);
+  if(pulled){
+    showToast("E-Tablolar'dan mevcut veriler yüklendi");
+  } else {
+    await doPushToSheets();
+    showToast('Bağlandı — mevcut verilerin tabloya yazıldı');
+  }
+  render();
+}
+
+function downloadText(filename, text){
+  const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+
+/* =========================================================
+   DERIVED DATA HELPERS
+   ========================================================= */
+function person(id){ return state.people.find(p=>p.id===id); }
+function otherPeople(){ return state.people.filter(p=>!p.isMe); }
+
+// sum ledger for a person up to & including a given month -> {alacak,borc,net}
+function personNetUpto(personId, ym){
+  let alacak=0, borc=0;
+  for(const e of state.ledger){
+    if(e.personId!==personId) continue;
+    if(e.month > ym) continue;
+    if(e.dir==='alacak') alacak+=e.amount; else borc+=e.amount;
+  }
+  return {alacak, borc, net:alacak-borc};
+}
+
+function dashboardTotals(ym){
+  let totalAlacak=0, totalBorc=0;
+  for(const p of otherPeople()){
+    const {net} = personNetUpto(p.id, ym);
+    if(net>0) totalAlacak+=net; else totalBorc+=-net;
+  }
+  return {totalAlacak, totalBorc, net:totalAlacak-totalBorc};
+}
+
+function ensureBillInstances(ym){
+  if(state.trackingStartMonth && ym < state.trackingStartMonth) return;
+  let changed=false;
+  for(const b of state.bills){
+    if(b.createdAt && ym < b.createdAt.slice(0,7)) continue;
+    const exists = state.billInstances.find(bi=>bi.billId===b.id && bi.month===ym);
+    if(!exists){
+      state.billInstances.push({id:uid(), billId:b.id, personId:b.personId, month:ym, name:b.name, amount:0, paid:false, ledgerId:null});
+      changed=true;
+    }
+  }
+  if(changed) persist();
+}
+
+/** Aynı fatura + aynı ay için birden fazla kayıt varsa (senkron kaynaklı çoğalma) birini tutup gerisini temizler. */
+function dedupeBillInstances(){
+  const kept = {};
+  const removedLedgerIds = [];
+  const keepIds = new Set();
+  for(const bi of state.billInstances){
+    const key = bi.billId+'|'+bi.month;
+    const current = kept[key];
+    if(!current){
+      kept[key] = bi;
+      keepIds.add(bi.id);
+    } else if(bi.paid && !current.paid){
+      keepIds.delete(current.id);
+      removedLedgerIds.push(current.ledgerId);
+      kept[key] = bi;
+      keepIds.add(bi.id);
+    } else {
+      removedLedgerIds.push(bi.ledgerId);
+    }
+  }
+  if(keepIds.size < state.billInstances.length){
+    state.billInstances = state.billInstances.filter(bi=>keepIds.has(bi.id));
+    state.ledger = state.ledger.filter(e=> !(e.source==='bill' && removedLedgerIds.includes(e.refId)));
+    return true;
+  }
+  return false;
+}
+
+/** Belirtilen aydan önceki tüm hareket/fatura/taksit kayıtlarını (tüm kişiler için) kalıcı olarak temizler. */
+function cleanupOldRecords(beforeMonth){
+  state.ledger = state.ledger.filter(e=> e.month >= beforeMonth);
+  state.billInstances = state.billInstances.filter(bi=> bi.month >= beforeMonth);
+  const keepInstallmentIds = new Set();
+  state.instPayments = state.instPayments.filter(ip=>{
+    const keep = ip.month >= beforeMonth;
+    if(keep) keepInstallmentIds.add(ip.installmentId);
+    return keep;
+  });
+  state.installments = state.installments.filter(i=>keepInstallmentIds.has(i.id));
+  persist();
+}
+
+function toggleBillPaid(instId){
+  const inst = state.billInstances.find(i=>i.id===instId);
+  if(!inst) return;
+  if(!inst.paid){
+    inst.paid=true;
+    if(person(inst.personId) && !person(inst.personId).isMe){
+      const led = {id:uid(), personId:inst.personId, month:inst.month, date:todayISO(), amount:inst.amount, dir:'alacak', desc:inst.name+' faturası', source:'bill', refId:inst.id};
+      state.ledger.push(led);
+      inst.ledgerId = led.id;
+    }
+  } else {
+    inst.paid=false;
+    if(inst.ledgerId){
+      state.ledger = state.ledger.filter(e=>e.id!==inst.ledgerId);
+      inst.ledgerId=null;
+    }
+  }
+  persist();
+}
+
+function addInstallment(personId, desc, totalAmount, count, startMonth, dir){
+  const instId = uid();
+  const perInstallment = Math.round((totalAmount/count)*100)/100;
+  const inst = {id:instId, personId, desc, totalAmount, count, startMonth, dir, createdAt:todayISO()};
+  state.installments.push(inst);
+  const isSelf = person(personId) && person(personId).isMe;
+  let assigned = 0;
+  for(let i=0;i<count;i++){
+    const m = monthAdd(startMonth, i);
+    let amt;
+    if(i < count-1){ amt = perInstallment; assigned += perInstallment; }
+    else { amt = Math.round((totalAmount - assigned)*100)/100; }
+    let ledgerId = null;
+    if(!isSelf){
+      // kisisel (Ben) taksitlerde kimseye borc/alacak olusturulmaz, sadece takip amaçlı kayıt tutulur
+      const led = {id:uid(), personId, month:m, date: i===0?todayISO():(m+'-01'), amount:amt, dir, desc:desc+' — Taksit '+(i+1)+'/'+count, source:'installment', refId:instId};
+      state.ledger.push(led);
+      ledgerId = led.id;
+    }
+    state.instPayments.push({id:uid(), installmentId:instId, index:i+1, month:m, amount:amt, paid:false, ledgerId});
+  }
+  persist();
+}
+
+function toggleInstPaymentPaid(id){
+  const ip = state.instPayments.find(x=>x.id===id);
+  if(!ip) return;
+  ip.paid = !ip.paid;
+  persist();
+}
+
+function deleteInstallment(instId){
+  state.installments = state.installments.filter(i=>i.id!==instId);
+  const payIds = state.instPayments.filter(p=>p.installmentId===instId).map(p=>p.ledgerId);
+  state.ledger = state.ledger.filter(e=> !(e.source==='installment' && e.refId===instId));
+  state.instPayments = state.instPayments.filter(p=>p.installmentId!==instId);
+  persist();
+}
+
+function deleteBill(billId){
+  const ym = state.selectedMonth;
+  // gelecekteki (görüntülenen ay dahil) örnekleri ve bunlara bağlı cari hesap kayıtlarını kaldır
+  const removeIds = state.billInstances.filter(bi=>bi.billId===billId && bi.month>=ym).map(bi=>bi.id);
+  state.ledger = state.ledger.filter(e=> !(e.source==='bill' && removeIds.includes(e.refId)));
+  state.billInstances = state.billInstances.filter(bi=> !(bi.billId===billId && bi.month>=ym));
+  // şablonu kaldır ki gelecekte otomatik oluşmasın; geçmiş aylardaki kayıtlar (ym'den önceki) dokunulmadan kalır
+  state.bills = state.bills.filter(b=>b.id!==billId);
+  persist();
+}
+
+/** Aynı isim+kişi için birden fazla fatura şablonu birikmişse tek bir şablonda birleştirir. */
+function dedupeBillTemplates(){
+  const normalizeName = s => (s||'').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g,' ');
+  const keepIdByKey = new Map();
+  const remap = new Map(); // eski billId -> kalan billId
+  const keptBills = [];
+  for(const b of state.bills){
+    const key = b.personId+'|'+normalizeName(b.name);
+    if(keepIdByKey.has(key)){
+      remap.set(b.id, keepIdByKey.get(key));
+    } else {
+      keepIdByKey.set(key, b.id);
+      keptBills.push(b);
+    }
+  }
+  state.bills = keptBills;
+  if(remap.size===0){ return 0; }
+
+  // ayni (billId,month) icin birden fazla ornek varsa en "dolu" olani (odenmis ya da tutari > 0) tut
+  const bestByKey = new Map();
+  for(const bi of state.billInstances){
+    const mappedBillId = remap.get(bi.billId) || bi.billId;
+    const key = mappedBillId+'|'+bi.month;
+    const candidate = Object.assign({}, bi, {billId: mappedBillId});
+    const current = bestByKey.get(key);
+    if(!current){
+      bestByKey.set(key, candidate);
+    } else if((candidate.paid && !current.paid) || (candidate.amount>0 && !current.amount)){
+      bestByKey.set(key, candidate);
+    }
+  }
+  const finalInstances = Array.from(bestByKey.values());
+  const keptIds = new Set(finalInstances.map(bi=>bi.id));
+  const removedIds = state.billInstances.filter(bi=>!keptIds.has(bi.id)).map(bi=>bi.id);
+  state.ledger = state.ledger.filter(e=> !(e.source==='bill' && removedIds.includes(e.refId)));
+  state.billInstances = finalInstances;
+  persist();
+  return remap.size;
+}
+
+/** Belirtilen aydan (dahil) daha önceki tüm hareket, fatura ve taksit kayıtlarını siler. Şablonlar/kişiler kalır. */
+function purgeBeforeMonth(cutoff){
+  state.ledger = state.ledger.filter(e=> e.month>=cutoff);
+  state.billInstances = state.billInstances.filter(bi=> bi.month>=cutoff);
+  state.instPayments = state.instPayments.filter(ip=> ip.month>=cutoff);
+  state.installments = state.installments.filter(inst=>{
+    const lastMonth = monthAdd(inst.startMonth, inst.count-1);
+    return lastMonth>=cutoff;
+  });
+  persist();
+}
+
+function addManualLedger(personId, month, dir, amount, desc){
+  state.ledger.push({id:uid(), personId, month, date:todayISO(), amount, dir, desc: desc||(dir==='alacak'?'Manuel alacak':'Manuel borç'), source:'manual', refId:null});
+  persist();
+}
+
+function deleteLedgerEntry(id){
+  const e = state.ledger.find(x=>x.id===id);
+  if(!e) return;
+  if(e.source!=='manual'){ showToast('Bu kayıt otomatik oluşturuldu, ilgili taksit/faturadan silin'); return; }
+  state.ledger = state.ledger.filter(x=>x.id!==id);
+  persist();
+}
+
+/* =========================================================
+   ROUTER / RENDER
+   ========================================================= */
+let route = {page:'dashboard', personId:null, tab:'cari'};
+
+const NAV_ITEMS = [
+  {id:'dashboard', label:'Dashboard', icon:'home'},
+  {id:'kisiler', label:'Kişiler', icon:'users'},
+  {id:'aylar', label:'Aylar', icon:'calendar'},
+  {id:'taksitler', label:'Taksitler', icon:'layers'},
+  {id:'kendi-faturalarim', label:'Kendi Faturalarım', icon:'file'},
+  {id:'raporlar', label:'Raporlar', icon:'bar'},
+  {id:'ayarlar', label:'Ayarlar', icon:'settings'},
+];
+const BOTTOM_NAV_IDS = ['dashboard','kisiler','__add__','taksitler','__more__'];
+const MORE_MENU_IDS = ['aylar','kendi-faturalarim','raporlar','ayarlar'];
+
+function go(page, extra){
+  route = Object.assign({page, personId:null, tab:'cari'}, extra||{});
+  window.scrollTo(0,0);
+  render();
+}
+
+function renderNav(){
+  const side = document.getElementById('sideNav');
+  side.innerHTML = NAV_ITEMS.map(n=>{
+    const active = route.page===n.id;
+    return '<button class="nav-item'+(active?' active':'')+'" data-action="nav" data-page="'+n.id+'">'+ic(n.icon)+'<span>'+n.label+'</span></button>';
+  }).join('');
+
+  const bottom = document.getElementById('bottomNav');
+  bottom.innerHTML = BOTTOM_NAV_IDS.map(id=>{
+    if(id==='__add__'){
+      return '<button class="bn-fab" data-action="quick-add">'+ic('plus')+'</button>';
+    }
+    if(id==='__more__'){
+      const active = MORE_MENU_IDS.includes(route.page);
+      return '<button class="bn-item'+(active?' active':'')+'" data-action="open-more-menu">'+ic('more')+'<span>Daha</span></button>';
+    }
+    const n = NAV_ITEMS.find(x=>x.id===id);
+    const active = route.page===id;
+    return '<button class="bn-item'+(active?' active':'')+'" data-action="nav" data-page="'+id+'">'+ic(n.icon)+'<span>'+n.label.split(' ')[0]+'</span></button>';
+  }).join('');
+}
+
+function renderTopbar(){
+  document.getElementById('monthLabel').textContent = monthLabel(state.selectedMonth);
+  document.getElementById('monthPrevBtn').innerHTML = ic('chevRight',' style="transform:rotate(180deg)"');
+  document.getElementById('monthNextBtn').innerHTML = ic('chevRight');
+  const isDark = state.theme==='dark';
+  document.getElementById('themeBtnTop').innerHTML = ic(isDark?'sun':'moon');
+  document.getElementById('themeBtnSide').innerHTML = ic(isDark?'sun':'moon')+'<span>'+(isDark?'Aydınlık Mod':'Karanlık Mod')+'</span>';
+  document.getElementById('settingsShortcut').innerHTML = ic('settings');
+  document.body.setAttribute('data-theme', state.theme);
+}
+
+function applyFontSizes(){
+  const titleSz = Math.max(10, Math.min(40, Number(state.fontTitleSize)||20));
+  const metaSz = Math.max(10, Math.min(40, Number(state.fontMetaSize)||18));
+  document.documentElement.style.setProperty('--font-title-size', titleSz+'px');
+  document.documentElement.style.setProperty('--font-meta-size', metaSz+'px');
+}
+
+function render(){
+  ensureBillInstances(state.selectedMonth);
+  applyFontSizes();
+  renderNav();
+  renderTopbar();
+  const c = document.getElementById('content');
+  if(route.page==='dashboard') c.innerHTML = pageDashboard();
+  else if(route.page==='kisiler') c.innerHTML = pagePeople();
+  else if(route.page==='person') c.innerHTML = pagePersonDetail(route.personId, route.tab);
+  else if(route.page==='aylar') c.innerHTML = pageMonths();
+  else if(route.page==='taksitler') c.innerHTML = pageInstallments();
+  else if(route.page==='kendi-faturalarim') c.innerHTML = pageMyBills();
+  else if(route.page==='raporlar') c.innerHTML = pageReports();
+  else if(route.page==='ayarlar') c.innerHTML = pageSettings();
+  else c.innerHTML = '';
+}
+
+/* =========================================================
+   PAGE: DASHBOARD
+   ========================================================= */
+function pageDashboard(){
+  const ym = state.selectedMonth;
+  const tot = dashboardTotals(ym);
+  const people = otherPeople();
+
+  // this month stats
+  const billsThisMonth = state.billInstances.filter(b=>b.month===ym);
+  const paidCount = billsThisMonth.filter(b=>b.paid).length;
+  const pendingCount = billsThisMonth.length - paidCount;
+  const ongoingInstallments = state.installments.filter(inst=>{
+    const lastMonth = monthAdd(inst.startMonth, inst.count-1);
+    return ym>=inst.startMonth && ym<=lastMonth;
+  });
+
+  const html = [];
+  html.push('<div class="page-title">Genel Bakış</div>');
+
+  html.push('<div class="grid g3">');
+  html.push(statCard('Toplam Alacağım', fmtMoney(tot.totalAlacak), 'arrowDown', 'green', people.length+' kişi arasında'));
+  html.push(statCard('Toplam Borcum', fmtMoney(tot.totalBorc), 'arrowUp', 'red', people.length+' kişi arasında'));
+  html.push(statCard('Net Durum', (tot.net>=0?'+':'')+fmtMoney(tot.net), 'wallet', tot.net>=0?'green':'red', tot.net>=0?'Lehimde':'Aleyhimde'));
+  html.push('</div>');
+
+  html.push('<div class="section-head"><h2>Bu Ay — '+monthLabel(ym)+'</h2></div>');
+  html.push('<div class="grid g4">');
+  html.push(miniStat('doc','Toplam Fatura', billsThisMonth.length));
+  html.push(miniStat('check','Ödenen', paidCount));
+  html.push(miniStat('clock','Bekleyen', pendingCount));
+  html.push(miniStat('layers','Devam Eden Taksit', ongoingInstallments.length));
+  html.push('</div>');
+
+  html.push('<div class="section-head"><h2>Kişiler</h2><button class="link-btn" data-action="nav" data-page="kisiler">Tümünü Gör</button></div>');
+  if(people.length===0){
+    html.push(emptyState('users','Henüz kişi eklenmedi','Anne, abla gibi aile üyelerini ekleyerek borç takibine başla.','Kişi Ekle','open-add-person'));
+  } else {
+    html.push('<div class="grid g3">');
+    for(const p of people){
+      const {net} = personNetUpto(p.id, ym);
+      const pendingBills = state.billInstances.filter(b=>b.personId===p.id && b.month===ym && !b.paid).length;
+      html.push(
+        '<div class="person-card" data-action="nav" data-page="person" data-person="'+p.id+'">'+
+          '<div class="person-top">'+
+            avatar(p)+
+            '<div><div class="person-name">'+esc(p.name)+'</div><div class="person-sub">'+(net>=0?'Bana Borçlu':'Ben Borçluyum')+'</div></div>'+
+          '</div>'+
+          '<div class="person-amt" style="color:'+(net>=0?'var(--green)':'var(--red)')+'">'+fmtMoney(Math.abs(net))+'</div>'+
+          (pendingBills>0? '<div class="person-meta">'+ic('clock')+' '+pendingBills+' bekleyen fatura</div>' : '<div class="person-meta">'+ic('check')+' Tüm faturalar güncel</div>')+
+        '</div>'
+      );
+    }
+    html.push('</div>');
+  }
+
+  html.push('<div class="grid g2" style="margin-top:26px;align-items:start;">');
+
+  // quick actions
+  html.push('<div>'+
+    '<div class="section-head" style="margin-top:0;"><h2>Hızlı İşlemler</h2></div>'+
+    '<div class="quick-grid">'+
+      '<button class="quick-btn b-blue" data-action="open-add-bill">'+ic('file')+' Fatura Ekle</button>'+
+      '<button class="quick-btn b-green" data-action="open-add-ledger">'+ic('wallet')+' Tahsilat / Ödeme</button>'+
+      '<button class="quick-btn b-purple" data-action="open-add-installment">'+ic('layers')+' Taksit Ekle</button>'+
+      '<button class="quick-btn b-amber" data-action="open-add-person">'+ic('users')+' Kişi Ekle</button>'+
+    '</div>'+
+  '</div>');
+
+  // ongoing installments
+  html.push('<div>'+
+    '<div class="section-head" style="margin-top:0;"><h2>Devam Eden Taksitler</h2></div>'+
+    '<div class="card">'+
+    (ongoingInstallments.length===0 ? '<div class="small-note">Şu an aktif taksit yok.</div>' :
+      ongoingInstallments.map(inst=>{
+        const idx = Math.round((monthsBetween(inst.startMonth, ym)))+1;
+        const p = person(inst.personId);
+        const pct = Math.min(100, Math.round((idx/inst.count)*100));
+        return '<div class="progress-row">'+
+          '<div class="progress-top"><span class="name">'+esc(inst.desc)+'</span><span class="frac">'+idx+' / '+inst.count+'</span></div>'+
+          '<div class="bar"><div style="width:'+pct+'%"></div></div>'+
+          '<div class="progress-top"><span class="who">'+esc(p?p.name:'')+'</span></div>'+
+        '</div>';
+      }).join('')
+    )+
+    '</div>'+
+  '</div>');
+
+  html.push('</div>');
+  return html.join('');
+}
+
+function monthsBetween(a,b){
+  const [ay,am]=a.split('-').map(Number), [by,bm]=b.split('-').map(Number);
+  return (by-ay)*12+(bm-am);
+}
+
+function statCard(label,value,icon,color,sub){
+  return '<div class="card stat-card">'+
+    '<div class="stat-top"><div class="stat-label">'+label+'</div><div class="stat-icon" style="background:var(--'+color+'-bg);color:var(--'+color+')">'+ic(icon)+'</div></div>'+
+    '<div class="stat-value" style="color:var(--'+color+')">'+value+'</div>'+
+    '<div class="stat-sub">'+sub+'</div>'+
+  '</div>';
+}
+function miniStat(icon,label,value){
+  return '<div class="mini-stat"><div class="num">'+value+'</div><div class="lbl">'+ic(icon)+' '+label+'</div></div>';
+}
+function emptyState(icon,title,desc,btnLabel,action){
+  return '<div class="empty-state card">'+ic(icon)+'<div class="t">'+title+'</div><div class="d">'+desc+'</div>'+
+    (btnLabel? '<button class="btn btn-primary btn-sm" data-action="'+action+'" style="margin-top:6px;">'+ic('plus')+' '+btnLabel+'</button>':'')+
+  '</div>';
+}
+function avatar(p){
+  const initial = (p.name||'?').trim().charAt(0).toUpperCase();
+  return '<div class="avatar" style="background:'+p.color+'">'+initial+'</div>';
+}
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* =========================================================
+   PAGE: PEOPLE LIST
+   ========================================================= */
+function pagePeople(){
+  const ym = state.selectedMonth;
+  const html=[];
+  html.push('<div class="page-title" style="display:flex;align-items:center;justify-content:space-between;">Kişiler <button class="btn btn-primary btn-sm" data-action="open-add-person">'+ic('plus')+' Kişi Ekle</button></div>');
+  const people = otherPeople();
+  if(people.length===0){
+    html.push(emptyState('users','Henüz kişi eklenmedi','Anne, abla gibi kişileri ekleyerek borç/alacak takibine başlayabilirsin.','Kişi Ekle','open-add-person'));
+    return html.join('');
+  }
+  html.push('<div class="grid g3">');
+  for(const p of people){
+    const {net} = personNetUpto(p.id, ym);
+    const pendingBills = state.billInstances.filter(b=>b.personId===p.id && b.month===ym && !b.paid).length;
+    const activeInst = state.installments.filter(inst=>{
+      const last = monthAdd(inst.startMonth, inst.count-1);
+      return inst.personId===p.id && ym>=inst.startMonth && ym<=last;
+    }).length;
+    html.push(
+      '<div class="person-card" data-action="nav" data-page="person" data-person="'+p.id+'">'+
+        '<div class="person-top">'+avatar(p)+'<div><div class="person-name">'+esc(p.name)+'</div><div class="person-sub">'+(net>=0?'Bana Borçlu':'Ben Borçluyum')+'</div></div></div>'+
+        '<div class="person-amt" style="color:'+(net>=0?'var(--green)':'var(--red)')+'">'+fmtMoney(Math.abs(net))+'</div>'+
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+          (pendingBills>0?'<span class="badge amber">'+ic('clock')+' '+pendingBills+' fatura</span>':'')+
+          (activeInst>0?'<span class="badge purple">'+ic('layers')+' '+activeInst+' taksit</span>':'')+
+        '</div>'+
+      '</div>'
+    );
+  }
+  html.push('</div>');
+  return html.join('');
+}
+
+/* =========================================================
+   PAGE: PERSON DETAIL
+   ========================================================= */
+function pagePersonDetail(personId, tab){
+  const p = person(personId);
+  if(!p){ return emptyState('users','Kişi bulunamadı','','','' ); }
+  const ym = state.selectedMonth;
+  const {alacak,borc,net} = personNetUpto(p.id, ym);
+  const isMe = p.isMe;
+  const tabs = isMe? [['faturalar','Faturalar'],['taksitler','Taksitler']] : [['cari','Cari Hesap'],['faturalar','Faturalar'],['taksitler','Taksitler'],['notlar','Notlar']];
+  if(isMe && tab==='cari') tab='faturalar';
+
+  const html=[];
+  html.push('<button class="btn btn-ghost btn-sm" data-action="nav" data-page="'+(isMe?'kendi-faturalarim':'kisiler')+'" style="margin-bottom:12px;">'+ic('chevRight',' style="transform:rotate(180deg)"')+' Geri</button>');
+
+  html.push('<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap;">'+
+    '<div style="display:flex;align-items:center;gap:13px;">'+
+      '<div class="avatar" style="width:52px;height:52px;font-size:19px;background:'+p.color+'">'+esc(p.name.charAt(0).toUpperCase())+'</div>'+
+      '<div><div style="font-weight:800;font-size:17px;">'+esc(p.name)+'</div>'+
+      (!isMe? '<div class="person-sub" style="color:'+(net>=0?'var(--green)':'var(--red)')+';font-size:13px;font-weight:700;">'+(net>=0?'Bana Borçlu: ':'Ben Borçluyum: ')+fmtMoney(Math.abs(net))+'</div>' : '<div class="person-sub">Kendi faturaların — cari hesaba yansımaz</div>')+
+      '</div>'+
+    '</div>'+
+    (!isMe? '<button class="icon-btn" data-action="delete-person" data-id="'+p.id+'">'+ic('trash')+'</button>' : '')+
+  '</div>');
+
+  html.push('<div class="tabs">'+tabs.map(t=>'<button class="tab-btn'+(tab===t[0]?' active':'')+'" data-action="nav" data-page="person" data-person="'+p.id+'" data-tab="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>');
+
+  if(tab==='cari') html.push(personCariHesap(p, ym, alacak, borc));
+  else if(tab==='faturalar') html.push(personFaturalar(p, ym));
+  else if(tab==='taksitler') html.push(personTaksitler(p, ym));
+  else if(tab==='notlar') html.push(personNotlar(p));
+
+  return html.join('');
+}
+
+function personCariHesap(p, ym, alacak, borc){
+  const entries = state.ledger.filter(e=>e.personId===p.id && e.month===ym).sort((a,b)=>a.date<b.date?-1:1);
+  const html=[];
+  html.push('<div class="grid g3" style="margin-bottom:16px;">'+
+    statCard('Alacağım','+'+fmtMoney(alacak),'arrowDown','green','Toplam, bu aya kadar')+
+    statCard('Borcum','-'+fmtMoney(borc),'arrowUp','red','Toplam, bu aya kadar')+
+    statCard('Net',(alacak-borc>=0?'+':'')+fmtMoney(alacak-borc),'wallet',(alacak-borc>=0?'green':'red'),monthLabel(ym))+
+  '</div>');
+  html.push('<div class="section-head" style="margin-top:0;"><h2>'+monthLabel(ym)+' Hareketleri</h2><button class="link-btn" data-action="open-add-ledger" data-person="'+p.id+'">+ Hareket Ekle</button></div>');
+  if(entries.length===0){
+    html.push(emptyState('wallet','Bu ay hareket yok','Manuel tahsilat/ödeme ekleyebilir ya da fatura/taksit oluşturabilirsin.','Hareket Ekle','open-add-ledger'));
+  } else {
+    html.push('<div class="list-card">'+entries.map(e=>{
+      const pos = e.dir==='alacak';
+      return '<div class="list-row cari-row">'+
+        '<div class="left"><div class="title">'+esc(e.desc)+'</div><div class="meta">'+dateLabel(e.date)+' · '+sourceLabel(e.source)+'</div></div>'+
+        '<div class="right"><div class="amt '+(pos?'pos':'neg')+'">'+(pos?'+':'-')+fmtMoney(e.amount)+'</div>'+
+        (e.source==='manual'? '<button class="icon-btn icon-only" data-action="delete-ledger" data-id="'+e.id+'">'+ic('trash')+'</button>' : '')+
+        '</div>'+
+      '</div>';
+    }).join('')+'</div>');
+  }
+  html.push('<div style="margin-top:14px;"><button class="btn btn-block btn-primary" data-action="open-add-ledger" data-person="'+p.id+'">'+ic('plus')+' Yeni Hareket / Tahsilat</button></div>');
+  return html.join('');
+}
+function sourceLabel(s){
+  if(s==='manual') return 'Manuel';
+  if(s==='bill') return 'Fatura';
+  if(s==='installment') return 'Taksit';
+  return s;
+}
+
+function billRowHtml(b){
+  return '<div class="list-row bill-row">'+
+    '<div class="left"><div class="title">'+esc(b.name)+'</div>'+
+      '<div class="meta" style="display:flex;align-items:center;gap:5px;">Tutar: '+
+        '<input type="number" min="0" step="0.01" value="'+(b.amount?b.amount:'')+'" placeholder="0" data-change="set-bill-amount" data-id="'+b.id+'" class="inline-amount-input"> TL'+
+      '</div>'+
+    '</div>'+
+    '<div class="right">'+
+      '<button class="toggle-pill '+(b.paid?'paid':'unpaid')+'" data-action="toggle-bill" data-id="'+b.id+'">'+ic(b.paid?'check':'x')+' '+(b.paid?'Ödendi':'Ödenmedi')+'</button>'+
+      '<button class="icon-btn icon-only" data-action="delete-bill" data-id="'+b.billId+'">'+ic('trash')+'</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function personBillTotal(personId, ym){
+  return state.billInstances.filter(bi=>bi.personId===personId && bi.month===ym && bi.paid).reduce((s,bi)=>s+(bi.amount||0),0);
+}
+
+function comparisonCard(label, current, previous, subLabel){
+  if(previous<=0.004){
+    return '<div class="card stat-card">'+
+      '<div class="stat-top"><div class="stat-label">'+label+'</div><div class="stat-icon" style="background:var(--panel-3);color:var(--text-faint)">'+ic('bar')+'</div></div>'+
+      '<div class="stat-value" style="color:var(--text-faint);font-size:15px;">Karşılaştırma yok</div>'+
+      '<div class="stat-sub">'+subLabel+'</div>'+
+    '</div>';
+  }
+  const diff = current - previous;
+  const pct = Math.abs((diff/previous)*100);
+  const flat = Math.abs(diff) < 0.5;
+  const more = diff>0;
+  const color = flat? 'blue' : (more? 'red':'green');
+  const text = flat? 'Aynı' : (fmtMoney(Math.abs(diff))+' '+(more?'fazla':'az'));
+  return '<div class="card stat-card">'+
+    '<div class="stat-top"><div class="stat-label">'+label+'</div><div class="stat-icon" style="background:var(--'+color+'-bg);color:var(--'+color+')">'+ic(flat?'wallet':(more?'arrowUp':'arrowDown'))+'</div></div>'+
+    '<div class="stat-value" style="color:var(--'+color+');font-size:17px;">'+text+(flat?'':' <span style="font-size:13px;font-weight:700;">(%'+pct.toFixed(0)+')</span>')+'</div>'+
+    '<div class="stat-sub">'+subLabel+'</div>'+
+  '</div>';
+}
+
+function personFaturalar(p, ym){
+  const list = state.billInstances.filter(b=>b.personId===p.id && b.month===ym);
+  const html=[];
+  if(p.isMe){
+    const total = personBillTotal(p.id, ym);
+    const lastMonth = monthAdd(ym,-1);
+    const lastYear = monthAdd(ym,-12);
+    html.push('<div class="grid g3" style="margin-bottom:16px;">'+
+      statCard('Bu Ay Toplam Harcama', fmtMoney(total), 'wallet', 'blue', monthLabel(ym)+' · ödenenler')+
+      comparisonCard('Geçen Aya Göre', total, personBillTotal(p.id,lastMonth), monthLabel(lastMonth))+
+      comparisonCard('Geçen Yıla Göre', total, personBillTotal(p.id,lastYear), monthLabel(lastYear))+
+    '</div>');
+  }
+  html.push('<div class="section-head" style="margin-top:0;"><h2>'+monthLabel(ym)+' Faturaları</h2><button class="link-btn" data-action="open-add-bill" data-person="'+p.id+'">+ Fatura Ekle</button></div>');
+  if(list.length===0){
+    html.push(emptyState('file','Düzenli fatura yok',p.isMe?'Netflix, telefon gibi kişisel faturalarını ekle.':'İnternet, elektrik gibi düzenli faturaları ekleyerek her ay otomatik takip et.','Fatura Ekle','open-add-bill'));
+  } else {
+    html.push('<div class="list-card">'+list.map(billRowHtml).join('')+'</div>');
+  }
+  return html.join('');
+}
+
+function personTaksitler(p, ym){
+  const list = state.installments.filter(i=>i.personId===p.id);
+  const html=[];
+  html.push('<div class="section-head" style="margin-top:0;"><h2>Taksitli İşlemler</h2><button class="link-btn" data-action="open-add-installment" data-person="'+p.id+'">+ Taksit Ekle</button></div>');
+  if(list.length===0){
+    html.push(emptyState('layers','Taksitli işlem yok','Taksitli bir alışveriş veya masraf ekleyerek ayları takip et.','Taksit Ekle','open-add-installment'));
+    return html.join('');
+  }
+  for(const inst of list){
+    const pays = state.instPayments.filter(ip=>ip.installmentId===inst.id).sort((a,b)=>a.index-b.index);
+    const dirLabel = p.isMe ? 'Kişisel taksit — kimseye borç/alacak oluşturmaz' : (inst.dir==='alacak' ? esc(p.name)+' bana borçlanıyor' : 'Ben '+esc(p.name)+"'e borçlanıyorum");
+    html.push('<div class="card taksit-card" style="margin-bottom:14px;padding:0;overflow:hidden;">'+
+      '<div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid var(--border-soft);">'+
+        '<div><div class="taksit-title">'+esc(inst.desc)+'</div><div class="taksit-meta">'+fmtMoney(inst.totalAmount)+' · '+inst.count+' taksit · '+dirLabel+'</div></div>'+
+        '<button class="icon-btn icon-only" data-action="delete-installment" data-id="'+inst.id+'">'+ic('trash')+'</button>'+
+      '</div>'+
+      pays.map(ip=>{
+        const inScope = ip.month<=ym;
+        return '<div class="sched-row">'+
+          '<div class="sched-month">'+monthLabel(ip.month)+'</div>'+
+          '<div class="sched-amt" style="color:'+(inScope?'var(--text)':'var(--text-faint)')+'">'+fmtMoney(ip.amount)+(inScope?'':' <span class="small-note">(henüz yansımadı)</span>')+'</div>'+
+          '<button class="toggle-pill '+(ip.paid?'paid':'unpaid')+'" data-action="toggle-inst-pay" data-id="'+ip.id+'">'+ic(ip.paid?'check':'clock')+' '+(ip.paid?'Ödendi':'Bekliyor')+'</button>'+
+        '</div>';
+      }).join('')+
+    '</div>');
+  }
+  return html.join('');
+}
+
+function personNotlar(p){
+  const note = state.notes[p.id] || '';
+  return '<div class="field"><textarea id="noteArea" style="min-height:220px;" placeholder="Bu kişiyle ilgili not ekle...">'+esc(note)+'</textarea></div>'+
+    '<button class="btn btn-primary" data-action="save-note" data-person="'+p.id+'">'+ic('check')+' Notu Kaydet</button>';
+}
+
+/* =========================================================
+   PAGE: AYLAR (monthly bill tracking grid)
+   ========================================================= */
+let ayFilterPerson = 'all';
+function pageMonths(){
+  const ym = state.selectedMonth;
+  const people = state.people;
+  const html=[];
+  html.push('<div class="page-title">'+monthLabel(ym)+' — Fatura Takibi</div>');
+  html.push('<div class="chip-select" style="margin-bottom:18px;">'+
+    '<button class="chip'+(ayFilterPerson==='all'?' active':'')+'" data-action="ay-filter" data-id="all">Tümü</button>'+
+    people.map(p=>'<button class="chip'+(ayFilterPerson===p.id?' active':'')+'" data-action="ay-filter" data-id="'+p.id+'"><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</button>').join('')+
+  '</div>');
+
+  const relevantPeople = ayFilterPerson==='all' ? people : people.filter(p=>p.id===ayFilterPerson);
+  let anyBills=false;
+  for(const p of relevantPeople){
+    const list = state.billInstances.filter(b=>b.personId===p.id && b.month===ym);
+    html.push('<div class="section-head" style="margin-top:22px;"><h2>'+avatar(p)+' <span style="margin-left:8px;">'+esc(p.name)+'</span></h2>'+
+      '<button class="link-btn" data-action="open-add-bill" data-person="'+p.id+'">+ Fatura Ekle</button></div>');
+    if(list.length===0){
+      html.push('<div class="card small-note">Bu kişi için düzenli fatura tanımlanmamış.</div>');
+      continue;
+    }
+    anyBills=true;
+    html.push('<div class="list-card">'+list.map(billRowHtml).join('')+'</div>');
+  }
+  if(!anyBills){
+    html.push(emptyState('calendar','Bu ay için fatura yok','Ayarlar sayfasından düzenli faturalar tanımlayarak başla.','Ayarlara Git','goto-settings'));
+  }
+  return html.join('');
+}
+
+/* =========================================================
+   PAGE: TAKSITLER (global)
+   ========================================================= */
+function pageInstallments(){
+  const ym = state.selectedMonth;
+  const html=[];
+  html.push('<div class="page-title" style="display:flex;align-items:center;justify-content:space-between;">Taksitler <button class="btn btn-primary btn-sm" data-action="open-add-installment">'+ic('plus')+' Taksit Ekle</button></div>');
+  const list = state.installments;
+  if(list.length===0){
+    html.push(emptyState('layers','Henüz taksitli işlem yok','Bir kişi için taksitli alışveriş veya masraf ekle; sistem ayları otomatik oluştursun.','Taksit Ekle','open-add-installment'));
+    return html.join('');
+  }
+  for(const inst of list){
+    const p = person(inst.personId);
+    const pays = state.instPayments.filter(ip=>ip.installmentId===inst.id).sort((a,b)=>a.index-b.index);
+    const idx = Math.max(0, Math.min(inst.count, monthsBetween(inst.startMonth, ym)+1));
+    const dirLabel = (p&&p.isMe) ? 'Kişisel taksit' : (inst.dir==='alacak' ? (p?p.name:'')+' bana borçlanıyor' : 'Ben '+(p?p.name:'')+"'e borçlanıyorum");
+    html.push('<div class="card taksit-card" style="margin-bottom:14px;padding:0;overflow:hidden;">'+
+      '<div style="padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:1px solid var(--border-soft);">'+
+        '<div style="display:flex;gap:10px;align-items:center;">'+(p?avatar(p):'')+
+          '<div><div class="taksit-title">'+esc(inst.desc)+'</div><div class="taksit-meta">'+fmtMoney(inst.totalAmount)+' · '+dirLabel+'</div></div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;align-items:center;">'+
+          '<span class="badge blue">'+Math.max(0,idx)+' / '+inst.count+'</span>'+
+          '<button class="icon-btn icon-only" data-action="delete-installment" data-id="'+inst.id+'">'+ic('trash')+'</button>'+
+        '</div>'+
+      '</div>'+
+      pays.map(ip=>{
+        const inScope = ip.month<=ym;
+        return '<div class="sched-row">'+
+          '<div class="sched-month">'+monthLabel(ip.month)+'</div>'+
+          '<div class="sched-amt" style="color:'+(inScope?'var(--text)':'var(--text-faint)')+'">'+fmtMoney(ip.amount)+'</div>'+
+          '<button class="toggle-pill '+(ip.paid?'paid':'unpaid')+'" data-action="toggle-inst-pay" data-id="'+ip.id+'">'+ic(ip.paid?'check':'clock')+' '+(ip.paid?'Ödendi':'Bekliyor')+'</button>'+
+        '</div>';
+      }).join('')+
+    '</div>');
+  }
+  return html.join('');
+}
+
+/* =========================================================
+   PAGE: KENDİ FATURALARIM
+   ========================================================= */
+function pageMyBills(){
+  return pagePersonDetail('me','faturalar').replace('<button class="btn btn-ghost btn-sm" data-action="nav" data-page="kendi-faturalarim" style="margin-bottom:12px;">'+ic('chevRight',' style="transform:rotate(180deg)"')+' Geri</button>','');
+}
+
+/* =========================================================
+   PAGE: RAPORLAR
+   ========================================================= */
+function pageReports(){
+  const ym = state.selectedMonth;
+  const months = [];
+  for(let i=5;i>=0;i--) months.push(monthAdd(ym,-i));
+  const people = otherPeople();
+  const html=[];
+  html.push('<div class="page-title">Raporlar</div>');
+  if(people.length===0){
+    html.push(emptyState('bar','Rapor için veri yok','Kişi ve hareket ekledikçe burada aylık net durum grafiği görünecek.','',''));
+    return html.join('');
+  }
+  html.push('<div class="section-head" style="margin-top:0;"><h2>Son 6 Ay — Toplam Net Durum</h2></div>');
+  const vals = months.map(m=>dashboardTotals(m).net);
+  const maxAbs = Math.max(1,...vals.map(v=>Math.abs(v)));
+  html.push('<div class="card">'+months.map((m,i)=>{
+    const v = vals[i];
+    const pct = Math.round((Math.abs(v)/maxAbs)*100);
+    return '<div class="progress-row"><div class="progress-top"><span class="name">'+monthLabel(m)+'</span><span class="frac" style="color:'+(v>=0?'var(--green)':'var(--red)')+'">'+(v>=0?'+':'')+fmtMoney(v)+'</span></div>'+
+      '<div class="bar"><div style="width:'+pct+'%;background:'+(v>=0?'var(--green)':'var(--red)')+'"></div></div></div>';
+  }).join('')+'</div>');
+
+  html.push('<div class="section-head"><h2>Kişi Bazlı Net Durum — '+monthLabel(ym)+'</h2></div>');
+  html.push('<div class="list-card">'+people.map(p=>{
+    const {net} = personNetUpto(p.id, ym);
+    return '<div class="list-row"><div class="left"><div class="title">'+esc(p.name)+'</div></div>'+
+      '<div class="amt '+(net>=0?'pos':'neg')+'">'+(net>=0?'+':'-')+fmtMoney(Math.abs(net))+'</div></div>';
+  }).join('')+'</div>');
+  return html.join('');
+}
+
+/* =========================================================
+   PAGE: AYARLAR
+   ========================================================= */
+function pageSettings(){
+  const html=[];
+  html.push('<div class="page-title">Ayarlar</div>');
+
+  html.push('<div class="section-head" style="margin-top:0;"><h2>Google E-Tablolar Senkronizasyonu</h2></div>');
+  html.push('<div class="card">'+
+    '<div class="small-note" style="margin-bottom:12px;">Verilerini bir Google E-Tablo dosyasında sakla — her kişi için otomatik ayrı bir sayfa (sekme) oluşturulur. Aşağıdaki Apps Script kodunu indir, kendi tablona ekleyip web uygulaması olarak yayınla, sonra çıkan bağlantıyı buraya yapıştır.</div>'+
+    '<div class="field"><label>Web App URL (.../exec ile bitmeli)</label><input id="sheetsUrlInput" placeholder="https://script.google.com/macros/s/..../exec" value="'+esc(state.sheetsUrl||'')+'"></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">'+
+      '<button class="btn btn-primary btn-sm" data-action="connect-sheets">'+ic('check')+' Bağlan / Güncelle</button>'+
+      (state.sheetsUrl?
+        '<button class="btn btn-sm" data-action="pull-sheets">'+ic('repeat')+' Şimdi Yükle</button>'+
+        '<button class="btn btn-danger btn-sm" data-action="disconnect-sheets">'+ic('x')+' Bağlantıyı Kaldır</button>'
+        : '')+
+    '</div>'+
+    (state.sheetsUrl?
+      '<div class="badge green" style="margin-bottom:14px;">'+ic('check')+' Bağlı — her değişiklik otomatik tabloya yazılır</div>'
+      : '<div class="badge gray" style="margin-bottom:14px;">Bağlı değil — veriler yalnızca bu cihazda saklanıyor</div>')+
+    '<div class="divider"></div>'+
+    '<div class="small-note" style="margin-bottom:10px;">Kurulum adımları: Google E-Tablolar\'da yeni bir dosya aç → Uzantılar → Apps Script → aşağıdaki dosyayı indirip içeriğini yapıştır → Dağıt → Yeni Dağıtım → Web Uygulaması → "Herkes" erişimiyle yayınla → verilen /exec bağlantısını yukarı yapıştır.</div>'+
+    '<button class="btn btn-sm btn-block" data-action="download-gs-code">'+ic('doc')+' Code.gs Dosyasını İndir</button>'+
+  '</div>');
+
+  html.push('<div class="section-head"><h2>Düzenli Faturalar</h2><button class="link-btn" data-action="open-add-bill-template">+ Şablon Ekle</button></div>');
+  if(state.bills.length===0){
+    html.push(emptyState('repeat','Düzenli fatura tanımlı değil','İnternet, elektrik, su gibi her ay tekrar eden faturaları burada bir kez tanımla; sistem her ay otomatik oluştursun.','Şablon Ekle','open-add-bill-template'));
+  } else {
+    html.push('<div class="list-card">'+state.bills.map(b=>{
+      const p = person(b.personId);
+      return '<div class="list-row"><div class="left"><div class="title">'+esc(b.name)+'</div><div class="meta">'+(p?esc(p.name):'')+' · her ay otomatik oluşur</div></div>'+
+        '<button class="icon-btn icon-only" data-action="delete-bill" data-id="'+b.id+'">'+ic('trash')+'</button></div>';
+    }).join('')+'</div>');
+  }
+
+  html.push('<div class="section-head"><h2>Görünüm</h2></div>');
+  html.push('<div class="card" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'+
+    '<div><div style="font-weight:700;font-size:13.5px;">Karanlık Mod</div><div class="small-note">Uygulama temasını değiştir</div></div>'+
+    '<button class="btn btn-sm" data-action="toggle-theme">'+ic(state.theme==='dark'?'sun':'moon')+' '+(state.theme==='dark'?'Aydınlık':'Karanlık')+'</button>'+
+  '</div>');
+  html.push('<div class="card">'+
+    '<div class="small-note" style="margin-bottom:12px;">Faturalar, Cari Hesap ve Taksitler ekranlarındaki yazı boyutunu buradan ayarla. Başlık; isim/açıklama ve tutarlar için, alt yazı; tarih ve diğer küçük bilgiler için kullanılır.</div>'+
+    '<div class="field-row">'+
+      '<div class="field"><label>Başlık / Tutar Boyutu (px)</label><input id="fontTitleInput" type="number" min="12" max="36" value="'+esc(state.fontTitleSize||20)+'"></div>'+
+      '<div class="field"><label>Alt Yazı Boyutu (px)</label><input id="fontMetaInput" type="number" min="10" max="32" value="'+esc(state.fontMetaSize||18)+'"></div>'+
+    '</div>'+
+    '<button class="btn btn-primary btn-sm" data-action="save-font-sizes">'+ic('check')+' Kaydet</button>'+
+  '</div>');
+
+  html.push('<div class="section-head" style="margin-top:0;"><h2>Kayıt Aralığı ve Temizlik</h2></div>');
+  html.push('<div class="card" style="margin-bottom:14px;">'+
+    '<div class="small-note" style="margin-bottom:12px;">Bu tarihten önceki aylar için fatura otomatik oluşturulmaz — çok eski ayları gezersen bile boş kayıt birikmez.</div>'+
+    '<div class="field"><label>Takip Başlangıç Ayı</label><input id="trackingStartInput" type="month" value="'+esc(state.trackingStartMonth||'')+'"></div>'+
+    '<button class="btn btn-primary btn-sm" data-action="save-tracking-start" style="margin-bottom:14px;">'+ic('check')+' Kaydet</button>'+
+    '<div class="divider"></div>'+
+    '<div class="small-note" style="margin-bottom:10px;">Aynı fatura ismi bir kişi için birden fazla kez eklenmiş olabilir (örn. test sırasında). Bu, onları tek kayıtta birleştirir; geçmiş veriyi silmez.</div>'+
+    '<button class="btn btn-sm btn-block" data-action="confirm-dedupe-bills" style="margin-bottom:14px;">'+ic('repeat')+' Fatura Şablonlarını Tekilleştir</button>'+
+    '<div class="small-note" style="margin-bottom:10px;">Takip başlangıç ayından önceki tüm hareket, fatura ve taksit kayıtlarını kalıcı olarak siler. Kişiler ve şablonlar kalır.</div>'+
+    '<button class="btn btn-danger btn-sm btn-block" data-action="confirm-purge-old">'+ic('trash')+' '+monthLabel(state.trackingStartMonth)+"'den Önceki Kayıtları Temizle</button>"+
+  '</div>');
+
+  html.push('<div class="section-head"><h2>Yedekleme</h2></div>');
+  html.push('<div class="card" style="margin-bottom:14px;">'+
+    '<div class="small-note" style="margin-bottom:12px;">Tüm verilerini (kişiler, hareketler, faturalar, taksitler, notlar, ayarlar) tek bir dosya olarak indir. Bu dosya cihazına kaydedilir, istediğin zaman geri yükleyebilirsin — Google E-Tablolar\'dan bağımsız, ekstra bir güvence.</div>'+
+    '<button class="btn btn-primary btn-sm btn-block" data-action="export-backup" style="margin-bottom:10px;">'+ic('file')+' Yedek Al (Dosya İndir)</button>'+
+    '<input type="file" id="restoreFileInput" accept="application/json" style="display:none;">'+
+    '<button class="btn btn-sm btn-block" data-action="trigger-restore">'+ic('repeat')+' Yedekten Geri Yükle</button>'+
+    '<div class="small-note" style="margin-top:10px;">Geri yükleme, mevcut tüm verilerin üzerine yazar. Sheets bağlantın değişmez.</div>'+
+  '</div>');
+
+  html.push('<div class="section-head"><h2>Veri</h2></div>');
+  const peopleForReset = state.people;
+  html.push('<div class="card" style="margin-bottom:14px;">'+
+    '<div class="small-note" style="margin-bottom:12px;">Bir kişinin verilerini sıfırlarsan sadece o kişinin hareketleri, faturaları, taksitleri ve notu silinir — kişi listede kalır, istediğin an yeniden veri girebilirsin.</div>'+
+    (peopleForReset.length===0? '<div class="small-note">Henüz kişi yok.</div>' :
+      '<div class="list-card">'+peopleForReset.map(p=>
+        '<div class="list-row"><div class="left"><div class="title">'+esc(p.name)+'</div></div>'+
+        '<button class="btn btn-danger btn-sm" data-action="confirm-reset-person" data-id="'+p.id+'">'+ic('trash')+' Verilerini Sıfırla</button></div>'
+      ).join('')+'</div>')+
+  '</div>');
+  html.push('<div class="card">'+
+    '<div class="small-note" style="margin-bottom:12px;">Bu, kişileri, fatura adı ve açıklama listelerini, düzenli fatura tanımlarını KORUR — yalnızca girdiğin tüm hareketleri, faturaları, taksitleri ve notları siler. Geri alınamaz.</div>'+
+    '<button class="btn btn-danger btn-block" data-action="confirm-reset">'+ic('trash')+' Tüm Girişleri Sıfırla</button>'+
+  '</div>');
+  return html.join('');
+}
+
+/* =========================================================
+   MODALS
+   ========================================================= */
+function openModal(html){
+  document.getElementById('modalRoot').innerHTML = '<div class="modal-backdrop">'+
+    '<div class="modal" data-stop="1">'+html+'</div></div>';
+  modalOpenedAt = Date.now();
+}
+function closeModal(){ document.getElementById('modalRoot').innerHTML=''; }
+
+function modalHead(title){
+  return '<div class="modal-head"><h3>'+title+'</h3><button class="icon-btn" data-action="close-modal">'+ic('x')+'</button></div>';
+}
+
+function personOptions(selectedId, includeMe){
+  const list = includeMe ? state.people : otherPeople();
+  return list.map(p=>'<option value="'+p.id+'" '+(p.id===selectedId?'selected':'')+'>'+esc(p.name)+'</option>').join('');
+}
+
+function modalAddPerson(){
+  openModal(
+    modalHead('Yeni Kişi Ekle')+
+    '<form data-form="add-person">'+
+      '<div class="field"><label>İsim</label><input name="name" placeholder="örn. Annem" required autofocus></div>'+
+      '<div class="field"><label>Renk</label><div class="swatch-picker">'+
+        PERSON_COLORS.map((c,i)=>'<button type="button" class="swatch'+(i===0?' active':'')+'" style="background:'+c+'" data-color="'+c+'"></button>').join('')+
+      '</div><input type="hidden" name="color" value="'+PERSON_COLORS[0]+'"></div>'+
+      '<button type="submit" class="btn btn-primary btn-block">'+ic('plus')+' Ekle</button>'+
+    '</form>'
+  );
+}
+
+function modalAddLedger(personId){
+  const ym = state.selectedMonth;
+  const names = state.ledgerDescNames||[];
+  openModal(
+    modalHead('Hareket Ekle')+
+    '<form data-form="add-ledger">'+
+      '<div class="field"><label>Kişi</label><select name="personId" required>'+personOptions(personId,false)+'</select></div>'+
+      '<div class="field"><label>Yön</label><div class="seg" id="dirSeg">'+
+        '<button type="button" class="active green-active" data-dir="alacak">Bana Borçlandı</button>'+
+        '<button type="button" data-dir="borc">Ben Borçlandım</button>'+
+      '</div><input type="hidden" name="dir" value="alacak"></div>'+
+      '<div class="field"><label>Tutar (TL)</label><input name="amount" type="number" min="0" step="0.01" required placeholder="0"></div>'+
+      '<div class="field"><label>Açıklama</label>'+
+        (names.length===0? '<div class="small-note" style="margin-bottom:8px;">Henüz kayıtlı açıklama yok — "Yeni" ile ekle (örn. Market, Tahsilat).</div>' : '')+
+        '<div class="chip-select" id="ledgerDescChips" style="margin-bottom:4px;">'+
+          names.map(n=>'<span class="chip" data-action="pick-ledger-desc" data-name="'+esc(n)+'" style="cursor:pointer;">'+esc(n)+
+            '<button type="button" class="chip-x" data-action="remove-ledger-desc" data-name="'+esc(n)+'" title="Bu ismi listeden sil">'+ic('x')+'</button></span>').join('')+
+          '<button type="button" class="chip" data-action="add-ledger-desc">'+ic('plus')+' Yeni</button>'+
+        '</div>'+
+        '<input type="hidden" name="desc" id="ledgerDescHidden" value="">'+
+      '</div>'+
+      '<div class="help-text">Bu hareket '+monthLabel(ym)+' ayına işlenecek. Açıklama seçmezsen yön bilgisine göre otomatik bir açıklama kullanılır.</div>'+
+      '<button type="submit" class="btn btn-primary btn-block">'+ic('check')+' Kaydet</button>'+
+    '</form>'
+  );
+}
+
+function modalAddBill(personId, preselectName){
+  const names = state.billNames||[];
+  const sel = preselectName || '';
+  openModal(
+    modalHead('Fatura Ekle')+
+    '<form data-form="add-bill">'+
+      '<div class="field"><label>Fatura Adı</label>'+
+        (names.length===0? '<div class="small-note" style="margin-bottom:8px;">Henüz kayıtlı fatura adın yok — "Yeni" ile ekle, bir daha yazmana gerek kalmaz.</div>' : '')+
+        '<div class="chip-select" id="billNameChips" style="margin-bottom:4px;">'+
+          names.map(n=>'<span class="chip'+(n===sel?' active':'')+'" data-action="pick-bill-name" data-name="'+esc(n)+'" style="cursor:pointer;">'+esc(n)+
+            '<button type="button" class="chip-x" data-action="remove-bill-name" data-name="'+esc(n)+'" title="Bu ismi listeden sil">'+ic('x')+'</button></span>').join('')+
+          '<button type="button" class="chip" data-action="add-bill-name">'+ic('plus')+' Yeni</button>'+
+        '</div>'+
+        '<input type="hidden" name="name" id="billNameHidden" value="'+esc(sel)+'">'+
+      '</div>'+
+      '<div class="field"><label>Kişi</label><select name="personId" required>'+personOptions(personId,true)+'</select></div>'+
+      '<div class="field"><label>'+monthLabel(state.selectedMonth)+' Tutarı (TL) — opsiyonel</label><input name="amount" type="number" min="0" step="0.01" placeholder="0"></div>'+
+      '<div class="help-text">Tutarı sabit tutmuyoruz — bu yalnızca '+monthLabel(state.selectedMonth)+' ayı için geçerli olur. Sonraki her ay tutarı yeniden gireceksin, otomatik taşınmaz. '+
+      '"Ben" seçilirse cari hesaba yansımaz, sadece kendi takibin için görünür.</div>'+
+      '<button type="submit" class="btn btn-primary btn-block">'+ic('plus')+' Fatura Ekle</button>'+
+    '</form>'
+  );
+}
+
+function modalAddInstallment(personId){
+  const ym = state.selectedMonth;
+  openModal(
+    modalHead('Taksitli İşlem Ekle')+
+    '<form data-form="add-installment">'+
+      '<div class="field"><label>Açıklama</label><input name="desc" placeholder="örn. Market alışverişi" required autofocus></div>'+
+      '<div class="field"><label>Kişi</label><select name="personId" required>'+personOptions(personId,true)+'</select></div>'+
+      '<div class="field"><label>Yön <span style="font-weight:500;color:var(--text-faint);">(sadece başka bir kişi seçtiysen geçerli)</span></label><div class="seg" id="instDirSeg">'+
+        '<button type="button" data-dir="alacak">Bana borçlanıyor</button>'+
+        '<button type="button" class="active red-active" data-dir="borc">Ben borçlanıyorum</button>'+
+      '</div><input type="hidden" name="dir" value="borc"></div>'+
+      '<div class="field-row">'+
+        '<div class="field"><label>Toplam Tutar (TL)</label><input name="total" type="number" min="0" step="0.01" required placeholder="0"></div>'+
+        '<div class="field"><label>Taksit Sayısı</label><input name="count" type="number" min="1" max="60" value="2" required></div>'+
+      '</div>'+
+      '<div class="field"><label>Başlangıç Ayı</label><input name="startMonth" type="month" value="'+ym+'" required></div>'+
+      '<div class="help-text">Her ay için ayrı bir taksit kaydı oluşturulur ve yalnızca kendi ayı geldiğinde cari hesaba dahil edilir. "Ben" seçersen (örn. başkasının kredi kartıyla yaptığın kişisel bir masraf) kimseye borç/alacak oluşturulmaz, sadece ödeme takvimini takip edersin.</div>'+
+      '<button type="submit" class="btn btn-primary btn-block">'+ic('layers')+' Taksiti Oluştur</button>'+
+    '</form>'
+  );
+}
+
+function modalConfirmReset(){
+  openModal(
+    modalHead('Tüm Girişleri Sıfırla')+
+    '<div class="small-note" style="margin-bottom:6px;">Kişiler, fatura adı/açıklama listeleri ve düzenli fatura tanımların kalır. Sadece girdiğin tüm hareketler, faturalar, taksitler ve notlar silinir. Emin misin?</div>'+
+    '<div class="confirm-actions">'+
+      '<button class="btn" data-action="close-modal">Vazgeç</button>'+
+      '<button class="btn btn-danger" data-action="do-reset">'+ic('trash')+' Sıfırla</button>'+
+    '</div>'
+  );
+}
+
+function modalConfirmResetPerson(personId){
+  const p = person(personId);
+  openModal(
+    modalHead((p?p.name:'Kişi')+' Verilerini Sıfırla')+
+    '<div class="small-note" style="margin-bottom:6px;">'+esc(p?p.name:'Bu kişi')+' için girilmiş tüm hareketler, fatura tanımları, taksitler ve not silinecek. Kişi kendisi listede kalacak, istersen faturalarını sıfırdan ekleyebilirsin. Emin misin?</div>'+
+    '<div class="confirm-actions">'+
+      '<button class="btn" data-action="close-modal">Vazgeç</button>'+
+      '<button class="btn btn-danger" data-action="do-reset-person" data-id="'+personId+'">'+ic('trash')+' Sıfırla</button>'+
+    '</div>'
+  );
+}
+
+function modalConfirmDedupeBills(){
+  openModal(
+    modalHead('Fatura Şablonlarını Tekilleştir')+
+    '<div class="small-note" style="margin-bottom:6px;">Aynı kişi ve isimle birden fazla kez eklenmiş fatura şablonları tek kayıtta birleştirilecek. Geçmiş girdiğin tutar/ödendi bilgileri korunur. Emin misin?</div>'+
+    '<div class="confirm-actions">'+
+      '<button class="btn" data-action="close-modal">Vazgeç</button>'+
+      '<button class="btn btn-primary" data-action="do-dedupe-bills">'+ic('repeat')+' Birleştir</button>'+
+    '</div>'
+  );
+}
+
+function modalConfirmPurgeOld(){
+  openModal(
+    modalHead('Eski Kayıtları Temizle')+
+    '<div class="small-note" style="margin-bottom:6px;">'+monthLabel(state.trackingStartMonth)+"'den önceki tüm hareket, fatura ve taksit kayıtları kalıcı olarak silinecek. Kişiler ve fatura şablonları kalacak. Bu işlem geri alınamaz. Emin misin?</div>"+
+    '<div class="confirm-actions">'+
+      '<button class="btn" data-action="close-modal">Vazgeç</button>'+
+      '<button class="btn btn-danger" data-action="do-purge-old">'+ic('trash')+' Temizle</button>'+
+    '</div>'
+  );
+}
+
+function modalQuickAdd(){
+  openModal(
+    modalHead('Ne Eklemek İstersin?')+
+    '<div style="display:flex;flex-direction:column;gap:10px;">'+
+      '<button class="quick-btn b-blue" data-action="open-add-bill">'+ic('file')+' Fatura Ekle</button>'+
+      '<button class="quick-btn b-green" data-action="open-add-ledger">'+ic('wallet')+' Tahsilat / Ödeme</button>'+
+      '<button class="quick-btn b-purple" data-action="open-add-installment">'+ic('layers')+' Taksit Ekle</button>'+
+      '<button class="quick-btn b-amber" data-action="open-add-person">'+ic('users')+' Kişi Ekle</button>'+
+    '</div>'
+  );
+}
+
+function modalMoreMenu(){
+  openModal(
+    modalHead('Daha Fazla')+
+    '<div style="display:flex;flex-direction:column;gap:10px;">'+
+      MORE_MENU_IDS.map(id=>{
+        const n = NAV_ITEMS.find(x=>x.id===id);
+        return '<button class="quick-btn b-blue" data-action="nav-close" data-page="'+id+'">'+ic(n.icon)+' '+n.label+'</button>';
+      }).join('')+
+    '</div>'
+  );
+}
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer=null;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* =========================================================
+   EVENT DELEGATION
+   ========================================================= */
+document.addEventListener('click', function(e){
+  // color swatch pick
+  const swatch = e.target.closest('.swatch');
+  if(swatch){
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+    swatch.classList.add('active');
+    const form = swatch.closest('form');
+    if(form) form.querySelector('input[name=color]').value = swatch.dataset.color;
+    return;
+  }
+  // seg toggles
+  const segBtn = e.target.closest('.seg button');
+  if(segBtn){
+    const seg = segBtn.closest('.seg');
+    seg.querySelectorAll('button').forEach(b=>b.classList.remove('active','red-active','green-active'));
+    const dir = segBtn.dataset.dir;
+    segBtn.classList.add('active', dir==='alacak'?'green-active':'red-active');
+    const form = seg.closest('form');
+    if(form){
+      const hidden = form.querySelector('input[type=hidden][name=dir]');
+      if(hidden) hidden.value = dir;
+    }
+    return;
+  }
+
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
+  if(btn.classList.contains('modal-backdrop')){
+    if(e.target===btn) closeModal();
+    return;
+  }
+  const action = btn.dataset.action;
+
+  switch(action){
+    case 'nav':
+      go(btn.dataset.page, {personId: btn.dataset.person||null, tab: btn.dataset.tab||'cari'});
+      break;
+    case 'goto-settings':
+      go('ayarlar');
+      break;
+    case 'month-prev':
+      state.selectedMonth = monthAdd(state.selectedMonth,-1); persist(); render();
+      break;
+    case 'month-next':
+      state.selectedMonth = monthAdd(state.selectedMonth,1); persist(); render();
+      break;
+    case 'toggle-theme':
+    case 'toggle-theme-top':
+      state.theme = state.theme==='dark'?'light':'dark'; persist(); renderTopbar();
+      break;
+    case 'open-settings':
+      go('ayarlar');
+      break;
+    case 'close-modal':
+      closeModal();
+      break;
+    case 'open-add-person':
+      modalAddPerson();
+      break;
+    case 'open-add-ledger':
+      modalAddLedger(btn.dataset.person||null);
+      break;
+    case 'open-add-bill':
+      modalAddBill(btn.dataset.person||null);
+      break;
+    case 'open-add-bill-template':
+      modalAddBill(null);
+      break;
+    case 'pick-bill-name': {
+      const hidden = document.getElementById('billNameHidden');
+      if(hidden) hidden.value = btn.dataset.name;
+      document.querySelectorAll('#billNameChips .chip').forEach(c=>c.classList.remove('active'));
+      btn.classList.add('active');
+      break;
+    }
+    case 'remove-bill-name': {
+      const nm = btn.dataset.name;
+      if(confirm('"'+nm+'" ismini fatura listesinden silmek istediğine emin misin? Mevcut faturaları etkilemez, sadece gelecekte önerilmez.')){
+        state.billNames = (state.billNames||[]).filter(n=>n!==nm);
+        persist();
+        const chipSpan = btn.closest('.chip');
+        if(chipSpan) chipSpan.remove();
+        const hidden = document.getElementById('billNameHidden');
+        if(hidden && hidden.value===nm) hidden.value='';
+      }
+      break;
+    }
+    case 'add-bill-name': {
+      const nm = (prompt('Yeni fatura adı (örn. Elektrik, Su, İnternet, Aidat):')||'').trim();
+      if(!nm) break;
+      if(!state.billNames) state.billNames=[];
+      const isNew = !state.billNames.includes(nm);
+      if(isNew) state.billNames.push(nm);
+      persist();
+      const container = document.getElementById('billNameChips');
+      const hidden = document.getElementById('billNameHidden');
+      if(container){
+        container.querySelectorAll('.chip[data-name]').forEach(c=>c.classList.remove('active'));
+        if(isNew){
+          const addBtn = container.querySelector('[data-action="add-bill-name"]');
+          const chipHtml = '<span class="chip active" data-action="pick-bill-name" data-name="'+esc(nm)+'" style="cursor:pointer;">'+esc(nm)+
+            '<button type="button" class="chip-x" data-action="remove-bill-name" data-name="'+esc(nm)+'" title="Bu ismi listeden sil">'+ic('x')+'</button></span>';
+          if(addBtn) addBtn.insertAdjacentHTML('beforebegin', chipHtml);
+        } else {
+          const existing = container.querySelector('.chip[data-name="'+CSS.escape(nm)+'"]');
+          if(existing) existing.classList.add('active');
+        }
+      }
+      if(hidden) hidden.value = nm;
+      break;
+    }
+    case 'pick-ledger-desc': {
+      const hidden = document.getElementById('ledgerDescHidden');
+      if(hidden) hidden.value = btn.dataset.name;
+      document.querySelectorAll('#ledgerDescChips .chip').forEach(c=>c.classList.remove('active'));
+      btn.classList.add('active');
+      break;
+    }
+    case 'remove-ledger-desc': {
+      const nm = btn.dataset.name;
+      if(confirm('"'+nm+'" ifadesini listeden silmek istediğine emin misin?')){
+        state.ledgerDescNames = (state.ledgerDescNames||[]).filter(n=>n!==nm);
+        persist();
+        const chipSpan = btn.closest('.chip');
+        if(chipSpan) chipSpan.remove();
+        const hidden = document.getElementById('ledgerDescHidden');
+        if(hidden && hidden.value===nm) hidden.value='';
+      }
+      break;
+    }
+    case 'add-ledger-desc': {
+      const nm = (prompt('Yeni açıklama (örn. Market, Tahsilat, Nakit):')||'').trim();
+      if(!nm) break;
+      if(!state.ledgerDescNames) state.ledgerDescNames=[];
+      const isNew = !state.ledgerDescNames.includes(nm);
+      if(isNew) state.ledgerDescNames.push(nm);
+      persist();
+      const container = document.getElementById('ledgerDescChips');
+      const hidden = document.getElementById('ledgerDescHidden');
+      if(container){
+        document.querySelectorAll('#ledgerDescChips .chip[data-name]').forEach(c=>c.classList.remove('active'));
+        if(isNew){
+          const addBtn = container.querySelector('[data-action="add-ledger-desc"]');
+          const chipHtml = '<span class="chip active" data-action="pick-ledger-desc" data-name="'+esc(nm)+'" style="cursor:pointer;">'+esc(nm)+
+            '<button type="button" class="chip-x" data-action="remove-ledger-desc" data-name="'+esc(nm)+'" title="Bu ismi listeden sil">'+ic('x')+'</button></span>';
+          if(addBtn) addBtn.insertAdjacentHTML('beforebegin', chipHtml);
+        } else {
+          const existing = container.querySelector('.chip[data-name="'+CSS.escape(nm)+'"]');
+          if(existing) existing.classList.add('active');
+        }
+      }
+      if(hidden) hidden.value = nm;
+      break;
+    }
+    case 'open-add-installment':
+      modalAddInstallment(btn.dataset.person||null);
+      break;
+    case 'quick-add':
+      modalQuickAdd();
+      break;
+    case 'open-more-menu':
+      modalMoreMenu();
+      break;
+    case 'nav-close':
+      closeModal();
+      go(btn.dataset.page, {personId: btn.dataset.person||null, tab: btn.dataset.tab||'cari'});
+      break;
+    case 'delete-person':
+      if(confirm('Bu kişiyi ve tüm hareketlerini silmek istediğine emin misin?')){
+        const id=btn.dataset.id;
+        state.people = state.people.filter(p=>p.id!==id);
+        state.ledger = state.ledger.filter(e=>e.personId!==id);
+        const billIds = state.bills.filter(b=>b.personId===id).map(b=>b.id);
+        state.billInstances = state.billInstances.filter(bi=>bi.personId!==id);
+        state.bills = state.bills.filter(b=>b.personId!==id);
+        const instIds = state.installments.filter(i=>i.personId===id).map(i=>i.id);
+        state.instPayments = state.instPayments.filter(ip=>!instIds.includes(ip.installmentId));
+        state.installments = state.installments.filter(i=>i.personId!==id);
+        delete state.notes[id];
+        persist();
+        go('kisiler');
+      }
+      break;
+    case 'toggle-bill':
+      toggleBillPaid(btn.dataset.id); render();
+      break;
+    case 'delete-bill':
+      if(confirm('Bu fatura bu aydan itibaren kaldırılacak ve artık otomatik oluşmayacak. Geçmiş aylardaki kayıtlar silinmeyecek. İstersen daha sonra tekrar ekleyebilirsin. Onaylıyor musun?')){ deleteBill(btn.dataset.id); render(); }
+      break;
+    case 'toggle-inst-pay':
+      toggleInstPaymentPaid(btn.dataset.id); render();
+      break;
+    case 'delete-installment':
+      if(confirm('Bu taksitli işlemi tamamen silmek istediğine emin misin?')){ deleteInstallment(btn.dataset.id); render(); }
+      break;
+    case 'delete-ledger':
+      deleteLedgerEntry(btn.dataset.id); render();
+      break;
+    case 'ay-filter':
+      ayFilterPerson = btn.dataset.id; render();
+      break;
+    case 'save-note':
+      const ta = document.getElementById('noteArea');
+      state.notes[btn.dataset.person] = ta.value;
+      persist(); showToast('Not kaydedildi');
+      break;
+    case 'confirm-reset':
+      modalConfirmReset();
+      break;
+    case 'confirm-reset-person':
+      modalConfirmResetPerson(btn.dataset.id);
+      break;
+    case 'save-font-sizes': {
+      const titleInp = document.getElementById('fontTitleInput');
+      const metaInp = document.getElementById('fontMetaInput');
+      const titleVal = parseInt(titleInp && titleInp.value)||20;
+      const metaVal = parseInt(metaInp && metaInp.value)||18;
+      state.fontTitleSize = Math.max(12, Math.min(36, titleVal));
+      state.fontMetaSize = Math.max(10, Math.min(32, metaVal));
+      persist();
+      render();
+      showToast('Yazı boyutları güncellendi');
+      break;
+    }
+    case 'save-tracking-start': {
+      const inp = document.getElementById('trackingStartInput');
+      const val = inp && inp.value;
+      if(!val){ showToast('Lütfen bir ay seç'); break; }
+      state.trackingStartMonth = val;
+      persist();
+      render();
+      showToast('Takip başlangıç ayı güncellendi');
+      break;
+    }
+    case 'confirm-dedupe-bills':
+      modalConfirmDedupeBills();
+      break;
+    case 'do-dedupe-bills': {
+      const n = dedupeBillTemplates();
+      closeModal();
+      render();
+      showToast(n>0? n+' kopya şablon birleştirildi' : 'Kopya şablon bulunamadı');
+      break;
+    }
+    case 'confirm-purge-old':
+      modalConfirmPurgeOld();
+      break;
+    case 'do-purge-old':
+      purgeBeforeMonth(state.trackingStartMonth);
+      closeModal();
+      render();
+      showToast('Eski kayıtlar temizlendi');
+      break;
+    case 'connect-sheets': {
+      const inp = document.getElementById('sheetsUrlInput');
+      const url = (inp.value||'').trim();
+      if(!url){ showToast('Lütfen bir bağlantı adresi gir'); break; }
+      connectSheets(url);
+      break;
+    }
+    case 'disconnect-sheets':
+      state.sheetsUrl = null;
+      state.sheetsUrlIsDefault = false;
+      state.sheetsExplicitlyDisconnected = true;
+      persistLocalOnly();
+      render();
+      showToast('Bağlantı kaldırıldı, veriler bu cihazda saklanmaya devam ediyor');
+      break;
+    case 'pull-sheets':
+      pullFromSheets(false).then(()=>render());
+      break;
+    case 'download-gs-code':
+      downloadText('Code.gs', APPS_SCRIPT_CODE);
+      showToast('Code.gs indirildi');
+      break;
+    case 'export-backup': {
+      const stamp = todayISO();
+      downloadText('aile-hesap-defteri-yedek-'+stamp+'.json', JSON.stringify(state, null, 2));
+      showToast('Yedek indirildi');
+      break;
+    }
+    case 'trigger-restore': {
+      const inp = document.getElementById('restoreFileInput');
+      if(inp) inp.click();
+      break;
+    }
+    case 'do-reset':
+      state.ledger = [];
+      state.billInstances = [];
+      state.installments = [];
+      state.instPayments = [];
+      state.notes = {};
+      persist();
+      closeModal();
+      go('dashboard');
+      showToast('Tüm girişler sıfırlandı');
+      break;
+    case 'do-reset-person': {
+      const pid = btn.dataset.id;
+      state.ledger = state.ledger.filter(e=>e.personId!==pid);
+      state.billInstances = state.billInstances.filter(bi=>bi.personId!==pid);
+      state.bills = state.bills.filter(b=>b.personId!==pid);
+      const instIds = state.installments.filter(i=>i.personId===pid).map(i=>i.id);
+      state.instPayments = state.instPayments.filter(ip=>!instIds.includes(ip.installmentId));
+      state.installments = state.installments.filter(i=>i.personId!==pid);
+      delete state.notes[pid];
+      persist();
+      closeModal();
+      render();
+      showToast('Kişinin verileri sıfırlandı');
+      break;
+    }
+  }
+});
+
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id==='restoreFileInput'){
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt){
+      let parsed;
+      try{ parsed = JSON.parse(evt.target.result); }
+      catch(err){ showToast('Dosya okunamadı: geçersiz format'); return; }
+      if(!parsed || !Array.isArray(parsed.people)){ showToast('Geçersiz yedek dosyası'); return; }
+      if(!confirm('Bu yedek, mevcut tüm verilerin üzerine yazılacak. Emin misin?')) return;
+      const keepUrl = state.sheetsUrl;
+      const keepUrlIsDefault = state.sheetsUrlIsDefault;
+      const keepDisconnected = state.sheetsExplicitlyDisconnected;
+      state = Object.assign(defaultState(), parsed);
+      state.sheetsUrl = keepUrl;
+      state.sheetsUrlIsDefault = keepUrlIsDefault;
+      state.sheetsExplicitlyDisconnected = keepDisconnected;
+      persist();
+      render();
+      showToast('Yedek geri yüklendi');
+    };
+    reader.readAsText(file);
+    return;
+  }
+  const el = e.target.closest('[data-change]');
+  if(!el) return;
+  const action = el.dataset.change;
+  if(action==='set-bill-amount'){
+    const inst = state.billInstances.find(b=>b.id===el.dataset.id);
+    if(!inst) return;
+    const val = Math.max(0, parseFloat(el.value)||0);
+    inst.amount = val;
+    if(inst.paid && inst.ledgerId){
+      const led = state.ledger.find(x=>x.id===inst.ledgerId);
+      if(led) led.amount = val;
+    }
+    persist();
+  }
+});
+
+document.addEventListener('submit', function(e){
+  const form = e.target.closest('form[data-form]');
+  if(!form) return;
+  e.preventDefault();
+  const type = form.dataset.form;
+  const fd = new FormData(form);
+
+  if(type==='add-person'){
+    const name = (fd.get('name')||'').trim();
+    if(!name) return;
+    state.people.push({id:uid(), name, color:fd.get('color')||PERSON_COLORS[0], isMe:false});
+    persist(); closeModal(); render(); showToast('Kişi eklendi');
+  }
+  else if(type==='add-ledger'){
+    const personId = fd.get('personId');
+    const dir = fd.get('dir');
+    const amount = parseFloat(fd.get('amount'))||0;
+    const desc = (fd.get('desc')||'').trim();
+    if(!personId || amount<=0) return;
+    addManualLedger(personId, state.selectedMonth, dir, amount, desc);
+    closeModal(); render(); showToast('Hareket eklendi');
+  }
+  else if(type==='add-bill'){
+    const name = (fd.get('name')||'').trim();
+    const personId = fd.get('personId');
+    const amount = parseFloat(fd.get('amount'))||0;
+    if(!name){ showToast('Lütfen bir fatura adı seç veya "Yeni" ile ekle'); return; }
+    if(!personId) return;
+    if(!state.billNames) state.billNames=[];
+    if(!state.billNames.includes(name)) state.billNames.push(name);
+    let bill = state.bills.find(b=>b.name===name && b.personId===personId);
+    const alreadyExisted = !!bill;
+    const selMonth = state.selectedMonth;
+    if(!bill){
+      const createdAt = (selMonth && selMonth < todayYM()) ? (selMonth+'-01') : todayISO();
+      bill = {id:uid(), name, personId, createdAt};
+      state.bills.push(bill);
+    } else if(bill.createdAt && selMonth && selMonth < bill.createdAt.slice(0,7)){
+      bill.createdAt = selMonth+'-01';
+    }
+    ensureBillInstances(state.selectedMonth);
+    if(amount>0){
+      const inst = state.billInstances.find(bi=>bi.billId===bill.id && bi.month===state.selectedMonth);
+      if(inst) inst.amount = amount;
+    }
+    persist(); closeModal(); render();
+    showToast(alreadyExisted? 'Bu fatura zaten kayıtlıydı, bu ayki tutarı güncellendi' : 'Fatura eklendi');
+  }
+  else if(type==='add-installment'){
+    const desc = (fd.get('desc')||'').trim();
+    const personId = fd.get('personId');
+    const dir = fd.get('dir');
+    const total = parseFloat(fd.get('total'))||0;
+    const count = Math.max(1, parseInt(fd.get('count'))||1);
+    const startMonth = fd.get('startMonth');
+    if(!desc || !personId || total<=0 || !startMonth) return;
+    addInstallment(personId, desc, total, count, startMonth, dir);
+    closeModal(); render(); showToast('Taksit oluşturuldu');
+  }
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+async function init(){
+  await loadState();
+  document.getElementById('loadingScreen').style.display='none';
+  document.getElementById('shell').style.display='flex';
+  render();
+  if(state.sheetsUrl){
+    const ok = await pullFromSheets(true);
+    if(ok) render();
+  }
+}
+init();
+</script>
+</body>
+</html>
